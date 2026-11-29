@@ -40,7 +40,8 @@ export default function Page() {
 				{`. He writes:`}
 			</p>
 			<blockquote className="mb-4 border-l-2 border-neutral-300 pl-4 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-				做筆記本身不是目的，而是達成真正目的的一個過程。
+				Taking notes is not the goal in itself. It is a process for reaching
+				your real goal.
 			</blockquote>
 			<p className="mb-4">
 				{`So the notes here are a way for me to really understand something.`}
