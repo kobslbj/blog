@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+  <style>
+    .bg{fill:#ffffff}
+    .stk{fill:#ffedd5;stroke:#f97316;stroke-width:1.5}
+    .mem{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .code{fill:#f5f5f5;stroke:#a3a3a3;stroke-width:1.5}
+    .gap{fill:none;stroke:#a3a3a3;stroke-width:1.2;stroke-dasharray:5 4}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .ln{stroke:#737373;stroke-width:1.2;fill:none}
+    .br{stroke:#737373;stroke-width:1.5;fill:none}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .stk{fill:#431407;stroke:#fb923c}
+      .mem{fill:#172554;stroke:#60a5fa}
+      .code{fill:#171717;stroke:#525252}
+      .gap{stroke:#525252}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .ln{stroke:#a3a3a3}
+      .br{stroke:#a3a3a3}
+    }
+  </style>
+  <rect class="bg" width="800" height="480" rx="12"/>
+
+  <text class="t" x="400" y="32" text-anchor="middle" font-size="16" font-weight="700">一個 process 的記憶體（有兩個 thread 時）</text>
+
+  <text class="m" x="150" y="76" text-anchor="end" font-size="12">高位址</text>
+  <text class="m" x="150" y="430" text-anchor="end" font-size="12">低位址</text>
+
+  <!-- 區塊 -->
+  <rect class="stk" x="170" y="60" width="260" height="56" rx="6"/>
+  <text class="t" x="300" y="93" text-anchor="middle" font-size="14">Thread 1 的 stack</text>
+
+  <rect class="stk" x="170" y="122" width="260" height="56" rx="6"/>
+  <text class="t" x="300" y="155" text-anchor="middle" font-size="14">Thread 2 的 stack</text>
+
+  <rect class="gap" x="170" y="184" width="260" height="70" rx="6"/>
+  <text class="m" x="300" y="224" text-anchor="middle" font-size="12">（尚未使用）</text>
+
+  <rect class="mem" x="170" y="260" width="260" height="56" rx="6"/>
+  <text class="t" x="300" y="293" text-anchor="middle" font-size="14">heap</text>
+
+  <rect class="mem" x="170" y="322" width="260" height="56" rx="6"/>
+  <text class="t" x="300" y="355" text-anchor="middle" font-size="14">資料區</text>
+
+  <rect class="code" x="170" y="384" width="260" height="56" rx="6"/>
+  <text class="t" x="300" y="417" text-anchor="middle" font-size="14">程式碼</text>
+
+  <!-- 右側說明 -->
+  <path class="ln" d="M432,88 L470,88"/>
+  <text class="t" x="478" y="86" font-size="13">Thread 1 的 local</text>
+  <text class="m" x="478" y="104" font-size="11">函式結束，sp 移回去，空間可以重用</text>
+
+  <path class="ln" d="M432,150 L470,150"/>
+  <text class="t" x="478" y="155" font-size="13">Thread 2 的 local</text>
+
+  <path class="ln" d="M432,288 L470,288"/>
+  <text class="t" x="478" y="286" font-size="13">malloc 要來的那塊</text>
+  <text class="m" x="478" y="304" font-size="11">用到 free 為止</text>
+
+  <path class="ln" d="M432,350 L470,350"/>
+  <text class="t" x="478" y="348" font-size="13">global、heap_num 指標本身</text>
+  <text class="m" x="478" y="366" font-size="11">整個程式執行期間都在</text>
+
+  <path class="ln" d="M432,412 L470,412"/>
+  <text class="t" x="478" y="417" font-size="13">你寫的指令</text>
+
+  <!-- 左側括號 -->
+  <path class="br" d="M100,62 L92,62 L92,176 L100,176"/>
+  <text class="t" x="84" y="114" text-anchor="end" font-size="12">每個 thread</text>
+  <text class="t" x="84" y="132" text-anchor="end" font-size="12">各自使用</text>
+
+  <path class="br" d="M100,262 L92,262 L92,438 L100,438"/>
+  <text class="t" x="84" y="344" text-anchor="end" font-size="12">整個 process</text>
+  <text class="t" x="84" y="362" text-anchor="end" font-size="12">共用</text>
+
+  <text class="m" x="400" y="466" text-anchor="middle" font-size="12">簡化示意：stack 也在同一個位址空間裡；實際的排列方式依系統而異</text>
+</svg>

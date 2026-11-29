@@ -1,0 +1,252 @@
+---
+title: "OSTEP 筆記 02｜Process 和 Thread"
+publishedAt: "2026-11-29"
+image: "/images/blog/ostep-02-cover.png"
+---
+
+我看過一份整理 process 和 thread 的筆記，名詞很多，讀完卻還是建立不起概念。所以這篇改用實驗：每個概念都在自己的 Mac 上跑一次，看實際發生了什麼。對應 [OSTEP](https://pages.cs.wisc.edu/~remzi/OSTEP/) 第 4 章（process）和第 26 章（並行）。
+
+> 這系列是我和 AI 一起學習的紀錄：先自己回答、再跑實驗驗證。Use AI to learn how to learn.
+
+**目錄**
+
+1. [程式和 process 有什麼不同](#程式和-process-有什麼不同)
+2. [記憶體裡的三種變數](#記憶體裡的三種變數)
+3. [Thread 是什麼](#thread-是什麼)
+4. [實驗：誰共用什麼](#實驗-誰共用什麼)
+5. [什麼時候用 process，什麼時候用 thread](#什麼時候用-process-什麼時候用-thread)
+6. [並行和平行](#並行和平行)
+7. [我以前教過 event loop，這次從 OS 重新看一次](#我以前教過-event-loop-這次從-os-重新看一次)
+8. [Coroutine 和兩題 event loop 考題](#coroutine-和兩題-event-loop-考題)
+9. [Takeaway](#takeaway)
+10. [參考資料](#參考資料)
+
+## 程式和 process 有什麼不同
+
+我用做菜來記：程式是一本食譜，只是存在硬碟上的一個檔案，放著不動；process 是有人正在照著食譜做菜，有廚房、有正在用的鍋子，還有「現在做到第幾步」。所以同一本食譜，可以同時有好幾個人在做。
+
+實際試一次：同時跑兩個 `sleep 30`，再列出它們。
+
+```text
+  PID  PPID COMMAND
+31914 31913 sleep 30
+31915 31913 sleep 30
+```
+
+同一個程式跑兩次，就是兩個 process，各有自己的編號（PID）。PPID 是把它開起來的那個 process，這裡兩個都是同一個 shell 開出來的。
+
+一個 process 裡大致包含：要執行的程式碼、記憶體（全域變數、heap、stack）、現在執行到哪一行（program counter 和暫存器）、向 OS 借來的資源（例如開啟的檔案），還有 PID。
+
+## 記憶體裡的三種變數
+
+process 的記憶體裡，不同的變數放在不同的地方：
+
+```c
+int global = 0;        // 全域變數
+int *heap_num;         // 指標，之後用 malloc 指向 heap 上的一塊記憶體
+// 每個函式裡面：
+int local = 0;         // 區域變數
+```
+
+![一個 process 的記憶體：每個 thread 各自使用一塊 stack，heap、資料區和程式碼由整個 process 共用](/images/blog/ostep-02-memory-layout.svg)
+
+| | 什麼時候有 | 通常放在哪 | 活多久 |
+| --- | --- | --- | --- |
+| `global` | 程式載入時就安排好 | 資料區 | 整個程式執行期間 |
+| `heap_num`（指標本身） | 程式載入時就安排好 | 資料區 | 整個程式執行期間 |
+| `malloc` 要來的那塊 | 執行到 `malloc` 時 | heap | 到 `free` 為止 |
+| 函式裡的 `local` | 每次呼叫函式時 | 目前這個 thread 的 stack | 函式結束就失效 |
+
+`heap_num` 最容易搞混：指標本身是一個全域變數，裡面存的是一個位址；真正的資料在 heap 上。我用「白板上的紙條寫著保鮮盒放在哪」來記。`malloc` 通常會先從自己已經管理的記憶體裡分配，不夠時才向 kernel 要；`free` 也不保證馬上把記憶體還給 OS。
+
+### stack 為什麼會自動收回
+
+我一開始以為區域變數也要寫 `free`。其實不用，是編譯器幫忙加了指令。這是一個很小的函式：
+
+```c
+int cook(void) {
+    int local = 5;
+    return local + 1;
+}
+```
+
+在我的 Mac 上不開最佳化（`-O0`）編譯，實際產生的指令是：
+
+```text
+_cook:
+    sub  sp, sp, #16      ← 進入函式：把 stack pointer 往下移，空出位置
+    mov  w8, #5
+    str  w8, [sp, #12]    ← 把 5 存進這塊位置（local）
+    ldr  w8, [sp, #12]
+    add  w0, w8, #1
+    add  sp, sp, #16      ← 離開函式：把 stack pointer 移回去
+    ret
+```
+
+`sp` 是記錄「stack 用到哪裡」的暫存器，每個 thread 都有自己的。函式一定是後呼叫的先結束，所以只要把 `sp` 移來移去就能管理。移回去只是讓這塊空間可以被下一次呼叫重用，資料沒有被清掉，也不是還給 OS。heap 就不行了，一塊記憶體要用多久，只有程式執行時才知道，所以要自己 `free`，或交給垃圾回收。
+
+另外，「區域變數放在 stack」是常見的做法，不是 C 語言保證的。同一個函式開最佳化（`-O2`）編譯，整個會被簡化成直接回傳 6，連 stack 都不用了。
+
+## Thread 是什麼
+
+process 是一間廚房，thread 是廚房裡真正動手做事的廚師。每個 process 至少有一個 thread（main thread），也可以有好幾個。OS 排程的對象是 thread，所以一個有 4 個 thread 的 process，可以同時用到 4 顆核心。
+
+![左邊兩個 process 各有自己的記憶體；右邊一個 process 裡的兩個 thread 共用記憶體，但各有自己的 stack](/images/blog/ostep-01-process-thread.svg)
+
+| | 同一個 process 的 thread 共用 | 每個 thread 各自有 |
+| --- | --- | --- |
+| 比喻 | 牆上的白板、倉庫的保鮮盒 | 自己做到第幾步、自己的砧板 |
+| 電腦 | 程式碼、全域變數、heap、開啟的檔案 | program counter、暫存器、stack |
+
+要注意的是，各自的 stack 也在同一個位址空間裡。平常只有自己用，但如果把區域變數的位址交給另一個 thread，它是讀得到也改得到的。
+
+## 實驗：誰共用什麼
+
+我寫了一個小程式：開兩個 thread，各把 `global` 加 1、把 heap 上的數字加 10，印出 `global` 和 heap 上整數的位址與值，以及各個 thread 裡 `local` 的位址（改共用資料時有用鎖保護）；接著用 `fork()` 複製出一個子 process，讓它把 `global` 改成 100。
+
+```text
+=== 第一部分：同一個 process 裡的兩個 thread ===
+[Thread 1] global 位址 0x1000cc040 值 1 ｜ heap 位址 0x1005d1da0 值 10 ｜ local 位址 0x16fdc2fac
+[Thread 2] global 位址 0x1000cc040 值 2 ｜ heap 位址 0x1005d1da0 值 20 ｜ local 位址 0x16fe4efac
+
+=== 第二部分：用 fork() 複製出另一個 process ===
+[父 process] fork 之前 global = 2
+[子 process] 把 global 改成 100，位址 0x1000cc040
+[父 process] 子 process 結束後，我的 global = 2，位址 0x1000cc040
+```
+
+兩個 thread 的 `global` 和 heap 位址一樣，而且值會累積（1 變 2、10 變 20），代表真的在共用同一份資料；`local` 的位址不同，各自在自己的 stack 上。
+
+第二部分我覺得最有意思：父子 process 的 `global` 位址一模一樣，值卻一個是 100、一個是 2。程式看到的是虛擬位址，同樣的虛擬位址不代表同一份資料。`fork()` 之後父子一開始可以共用實體記憶體，等到有人要修改時，OS 才把那一部分複製出來各自一份（copy-on-write）。這個實驗沒辦法直接看到實體記憶體，但能確定的是：父子 process 的資料修改互不影響。
+
+## 什麼時候用 process，什麼時候用 thread
+
+我也量了建立的成本：建立並結束 1000 次，比較 process（`fork`）和 thread（`pthread_create`）。
+
+| | 每次約多久 |
+| --- | --- |
+| 建立並結束一個 process | 318 微秒 |
+| 建立並結束一個 thread | 14.7 微秒 |
+
+這次大約差 22 倍（這是在我的 Mac 上跑的結果，8 核：4 顆效能核心、4 顆節能核心，換一台電腦數字會不一樣）。量的是「建立、結束、等它結束」的整個過程，而且只是一個很小的程式；程式越大，`fork()` 要處理的東西越多。用廚房比喻，多請一個廚師，只要給他砧板和進度紀錄；開一個新 process，則像再蓋一間廚房。這也是 thread pool、connection pool 存在的原因：建立很貴，先建好一批重複使用。
+
+| | Process | Thread |
+| --- | --- | --- |
+| 記憶體 | 各自獨立 | 共用 |
+| 溝通 | 要明確安排溝通方式，例如 pipe、socket 或共享記憶體 | 直接讀寫同一塊記憶體 |
+| 一個出事 | 影響範圍比較小 | 整個 process 可能一起掛 |
+| 共用資料 | 預設不共用 | 要用鎖等方式同步，避免 race condition |
+| 建立成本 | 高 | 低 |
+
+所以要頻繁共用資料時常用 thread，例如交易系統一邊收報價、一邊用同一份報價算下單決策；要隔離時常用 process，例如 Chrome 用多個 process 跑不同的網頁。不過 process 的隔離不是絕對的，要執行使用者上傳的程式碼，還需要權限限制和沙箱。
+
+我後來發現，平常寫 web 時不太會注意到這些，是因為框架和平台幫忙決定了：Node 背後有 thread pool、Vercel 的 function 跑在隔離的環境、Docker container 是一組被隔離的 process、PostgreSQL 每條直接連進來的連線由一個 process 服務。
+
+## 並行和平行
+
+- 並行（concurrency）：一段時間內有好幾件事在進行，可能是輪流做的。像一個廚師輪流顧五鍋菜。
+- 平行（parallelism）：同一個瞬間真的有好幾件事在做。像五個廚師各顧一鍋。
+
+[上一篇](/blog/ostep-01-introduction)我在 8 核的 Mac 上跑了 16 個程式，每個大約拿到一半的 CPU 時間，那就是輪流。並行講的是程式的結構，平行講的是執行方式，一個並行的程式在多核心上就可能平行執行。
+
+## 我以前教過 event loop，這次從 OS 重新看一次
+
+我之前在 GDSC 教過 event loop，當時用的是這個模型：call stack、Web APIs、callback queue，再加上一個一直轉的 event loop。
+
+![call stack、Web APIs、callback queue 與 event loop 的示意圖](/images/blog/ostep-02-gdsc-event-loop.png)
+
+*圖片來源：我在 GDSC 教學時做的簡報*
+
+那時候是從 JavaScript 的角度講，這次學了 OS，比較看得懂底下發生的事。
+
+一個 Node server 只有一個 thread 在跑 JavaScript，為什麼能同時處理 1000 個在等資料庫的連線？我用服務生來想：服務生點完一桌，把單子送進廚房就不站著等，馬上去服務下一桌，廚房做好了再按鈴通知。如果改成每個連線開一個 thread，就像每桌配一個服務生站在廚房門口等，前面量到的建立成本和記憶體都會跟著放大。
+
+「JavaScript 是單執行緒」也要講精確一點：是我寫的程式碼跑在一個 main thread 上，但 Node 這個 process 本身不只一個 thread。網路連線靠 OS 的通知機制監看（macOS 用 kqueue，Linux 用 epoll）；非同步的檔案讀寫、`dns.lookup()` 和非同步壓縮，會交給 libuv 的 thread pool；同步的版本（例如 `readFileSync`）仍然會卡住呼叫它的 thread。
+
+這個設計的弱點是服務生只有一個。我寫了一個實驗：每 0.5 秒印一次「我還活著」，1.2 秒時跑一段純計算 2 秒的迴圈。
+
+```text
+[0.5 秒] 計時器：我還活著
+[1.0 秒] 計時器：我還活著
+[1.2 秒] 開始純計算 2 秒……
+[3.2 秒] 算完了
+[3.2 秒] 計時器：我還活著
+[3.7 秒] 計時器：我還活著
+```
+
+1.5 到 3.0 秒之間，計時器一次都沒有執行，算完後也只執行一次，錯過的那幾次不會補跑。放在 server 上，需要這個 event loop 繼續執行 JavaScript 的請求，都得等這段計算結束；如果還有其他 process 或服務實例，它們仍能處理自己的請求。
+
+這裡我答錯過一題：我以為 Node 會自動把其他請求分到別的 CPU 核心，其實不會。要用到其他核心，得自己用 `worker_threads` 或開好幾個 Node process（cluster）。Node 很適合大部分時間在等的工作，不適合大部分時間在算的工作。
+
+## Coroutine 和兩題 event loop 考題
+
+coroutine（協程）是一種可以做到一半先暫停、之後再從暫停的地方繼續的函式。JavaScript 的 generator 最容易看出來：
+
+```js
+function* cook() {
+  console.log("切菜");
+  yield;             // 暫停，把控制權交回去
+  console.log("炒菜");
+}
+```
+
+`async/await` 也可以這樣理解：`await` 會暫停這個 async 函式，等結果好了再從這裡繼續。和 thread 不一樣的是，coroutine 是程式自己決定在哪裡暫停，OS 不知道它存在，它也沒有自己的記憶體空間，用的是同一個 process 的記憶體。它不會讓純計算變快，但能讓一個 thread 同時顧很多在等的工作。
+
+我在簡報裡講過宏任務和微任務，這次用兩條隊伍重新整理：
+
+![microtask 隊伍在目前的程式碼跑完後全部清空，macrotask 隊伍在那之後一次拿一個](/images/blog/ostep-02-task-queues.svg)
+
+第一題：
+
+```js
+console.log("1");
+setTimeout(() => console.log("2"), 0);
+Promise.resolve().then(() => console.log("3"));
+console.log("4");
+```
+
+答案是 `1 4 3 2`。`setTimeout` 進 macrotask，`Promise.then` 進 microtask，同步的程式碼跑完後先清空 microtask，才輪到 macrotask。
+
+第二題加上 async 函式：
+
+```js
+async function foo() {
+  console.log("A");
+  await null;
+  console.log("B");
+}
+console.log("1");
+setTimeout(() => console.log("2"), 0);
+foo();
+Promise.resolve().then(() => console.log("3"));
+console.log("4");
+```
+
+答案是 `1 A 4 B 3 2`。容易錯的有兩點：`await` 之前的程式碼是馬上執行的，所以 `A` 在 `4` 前面；`foo()` 比 `Promise.then` 先被呼叫，`B` 先排進 microtask，所以 `B` 在 `3` 前面。
+
+兩條隊伍是比較接近瀏覽器的簡化模型。Node 實際上還有一條 `process.nextTick` 隊伍，event loop 也分成計時器、I/O、`setImmediate` 等幾個階段；`setTimeout(fn, 0)` 在 Node 裡會被調成 1 毫秒。另外，`await` 只是暫停目前的函式，不保證一定會讓出時間給計時器。
+
+## Takeaway
+
+學完這篇，我以後看到一段同時在做好幾件事的程式，會先問自己幾件事：
+
+1. **這些工作共用資料嗎？** 同一個 process 的 thread 共用 heap 和全域變數，要注意 race condition；不同的 process 預設不共用。
+2. **它大部分時間在等，還是在算？** 在等的工作適合 event loop 和 coroutine；在算的工作要想辦法用到多顆核心。
+3. **建立的成本高嗎？** process 比 thread 貴很多，頻繁建立就該考慮 pool。
+4. **一個出事，會不會拖垮其他人？** 需要隔離就用 process，必要時再加上沙箱。
+
+下一篇會繼續講 process：`fork()`、`exec()`、`wait()` 怎麼用，以及在終端機打一個指令時，背後發生了什麼事。
+
+## 參考資料
+
+### 教材
+
+- **Operating Systems: Three Easy Pieces**：Remzi H. Arpaci-Dusseau、Andrea C. Arpaci-Dusseau · [pages.cs.wisc.edu](https://pages.cs.wisc.edu/~remzi/OSTEP/)
+  - Ch 4 The Abstraction: The Process · [cpu-intro.pdf](https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf)
+  - Ch 26 Concurrency: An Introduction · [threads-intro.pdf](https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf)
+- **作業系統（字幕版）**：清華大學周志遠教授，清大開放式課程 · [ocw.nthu.edu.tw](https://ocw.nthu.edu.tw/courses/295)
+
+### 延伸閱讀
+
+- **The Node.js Event Loop**：Node.js 官方文件 · [nodejs.org](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick)
+- **Thread pool work scheduling**：libuv 文件 · [docs.libuv.org](https://docs.libuv.org/en/v1.x/threadpool.html)
