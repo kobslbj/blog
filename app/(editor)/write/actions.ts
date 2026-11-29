@@ -32,6 +32,7 @@ export type PostInput = {
 	summary: string;
 	publishedAt: string;
 	image: string;
+	topic: string;
 	content: string;
 };
 
@@ -75,6 +76,11 @@ export async function savePost(
 		publishedAt: input.publishedAt || today(),
 		summary: input.summary.trim() || undefined,
 		image: input.image.trim() || undefined,
+		// A tab opened before topics existed sends no topic; keep what is on disk.
+		topic:
+			input.topic === undefined
+				? existing.metadata.topic
+				: input.topic || undefined,
 		draft: existing.metadata.draft,
 	};
 	writePost(slug, metadata, input.content);
@@ -114,6 +120,10 @@ export async function setPublished(
 			publishedAt: input.publishedAt || today(),
 			summary: input.summary.trim() || undefined,
 			image: input.image.trim() || undefined,
+			topic:
+				input.topic === undefined
+					? existing.metadata.topic
+					: input.topic || undefined,
 			draft: !published,
 		},
 		input.content,

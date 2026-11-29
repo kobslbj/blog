@@ -2,6 +2,7 @@
 
 import type { Post } from "lib/content";
 import { countWords, formatDate, readingTime } from "lib/text";
+import { topics } from "lib/topics";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -73,6 +74,7 @@ export function Editor({ post }: { post: Post }) {
 		summary: post.metadata.summary ?? "",
 		publishedAt: post.metadata.publishedAt,
 		image: post.metadata.image ?? "",
+		topic: post.metadata.topic ?? "",
 		content: post.content,
 	});
 	const [saveState, setSaveState] = useState<SaveState>("saved");
@@ -789,6 +791,25 @@ function Settings({
 						value={form.publishedAt}
 						onChange={(e) => update({ publishedAt: e.target.value })}
 					/>
+				</div>
+
+				<div>
+					<label htmlFor="topic" className={label}>
+						Topic
+					</label>
+					<select
+						id="topic"
+						className={field}
+						value={form.topic}
+						onChange={(e) => update({ topic: e.target.value })}
+					>
+						<option value="">No topic</option>
+						{topics.map((topic) => (
+							<option key={topic.slug} value={topic.slug}>
+								{topic.label}
+							</option>
+						))}
+					</select>
 				</div>
 
 				<div>

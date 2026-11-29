@@ -1,11 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getTopic } from "./topics";
 
 export type PostMetadata = {
 	title: string;
 	publishedAt: string;
 	summary?: string;
 	image?: string;
+	topic?: string;
 	draft?: boolean;
 };
 
@@ -111,6 +113,7 @@ function toPostMetadata(raw: Record<string, FrontmatterValue>): PostMetadata {
 		publishedAt: String(raw.publishedAt ?? ""),
 		summary: raw.summary ? String(raw.summary) : undefined,
 		image: raw.image ? String(raw.image) : undefined,
+		topic: raw.topic ? String(raw.topic) : undefined,
 		draft: raw.draft === true,
 	};
 }
@@ -159,6 +162,18 @@ export function getBlogPosts(
 		.sort(byNewest);
 }
 
+/** Posts in a topic. Series topics read oldest first; the rest newest first. */
+export function getPostsByTopic(
+	topicSlug: string,
+	options: { includeDrafts?: boolean } = {},
+): Post[] {
+	const posts = getBlogPosts(options).filter(
+		(post) => post.metadata.topic === topicSlug,
+	);
+	if (!getTopic(topicSlug)?.series) return posts;
+	return posts.sort((a, b) => -byNewest(a, b) || a.slug.localeCompare(b.slug));
+}
+
 export function getBlogPost(
 	slug: string,
 	options: { includeDrafts?: boolean } = {},
@@ -181,6 +196,7 @@ export function writePost(
 		publishedAt: metadata.publishedAt,
 		summary: metadata.summary,
 		image: metadata.image,
+		topic: metadata.topic,
 		draft: metadata.draft ? true : undefined,
 	});
 	fs.writeFileSync(filePath, `${frontmatter}\n${content.trim()}\n`, "utf-8");

@@ -1,9 +1,64 @@
-import { countWords, formatDate, getBlogPosts, getBooks } from "lib/content";
+import {
+	countWords,
+	formatDate,
+	getBlogPosts,
+	getBooks,
+	getPostsByTopic,
+} from "lib/content";
 import { readingTime } from "lib/text";
+import { getTopic, type Topic, topics } from "lib/topics";
 import Link from "next/link";
 
-export function BlogPosts() {
+export function TopicNav({ current }: { current?: Topic }) {
 	const posts = getBlogPosts();
+	const items = [
+		{ href: "/blog", label: "All", count: posts.length, active: !current },
+		...topics.map((topic) => ({
+			href: `/blog/topic/${topic.slug}`,
+			label: topic.label,
+			count: posts.filter((post) => post.metadata.topic === topic.slug).length,
+			active: topic.slug === current?.slug,
+		})),
+	];
+
+	return (
+		<nav
+			aria-label="Topics"
+			className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px]"
+		>
+			{items.map((item) => (
+				<Link
+					key={item.href}
+					href={item.href}
+					aria-current={item.active ? "page" : undefined}
+					className={
+						item.active
+							? "font-medium text-neutral-900 dark:text-neutral-100"
+							: "text-neutral-500 transition-colors hover:text-neutral-900 dark:hover:text-neutral-100"
+					}
+				>
+					<span
+						className={
+							item.active
+								? "underline decoration-1 underline-offset-[6px]"
+								: undefined
+						}
+					>
+						{item.label}
+					</span>
+					<sup className="ml-0.5 font-mono text-[10px] font-normal text-neutral-400 dark:text-neutral-600">
+						{item.count}
+					</sup>
+				</Link>
+			))}
+		</nav>
+	);
+}
+
+/** All posts, or one topic's posts. Series topics are numbered in reading order. */
+export function BlogPosts({ topic }: { topic?: Topic }) {
+	const posts = topic ? getPostsByTopic(topic.slug) : getBlogPosts();
+	const numbered = Boolean(topic?.series);
 
 	if (posts.length === 0) {
 		return (
@@ -13,39 +68,48 @@ export function BlogPosts() {
 
 	return (
 		<div className="divide-y divide-neutral-200 border-y border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
-			{posts.map((post) => (
-				<Link
-					key={post.slug}
-					className="group flex items-start gap-5 py-6"
-					href={`/blog/${post.slug}`}
-				>
-					<div className="min-w-0 flex-1">
-						<h3 className="text-lg font-bold leading-snug tracking-tight text-neutral-900 group-hover:underline group-hover:decoration-neutral-400 group-hover:underline-offset-4 dark:text-neutral-100">
-							{post.metadata.title}
-						</h3>
-						{post.metadata.summary && (
-							<p className="mt-1 line-clamp-2 text-neutral-600 dark:text-neutral-400">
-								{post.metadata.summary}
-							</p>
+			{posts.map((post, index) => {
+				const label = topic ? undefined : getTopic(post.metadata.topic)?.label;
+				return (
+					<Link
+						key={post.slug}
+						className="group flex items-start gap-5 py-6"
+						href={`/blog/${post.slug}`}
+					>
+						{numbered && (
+							<span className="w-5 shrink-0 pt-1 font-mono text-sm tabular-nums text-neutral-400 dark:text-neutral-600">
+								{String(index + 1).padStart(2, "0")}
+							</span>
 						)}
-						<p className="mt-2 text-xs uppercase tracking-wider text-neutral-500">
-							{formatDate(post.metadata.publishedAt)} ·{" "}
-							{readingTime(countWords(post.content))}
-						</p>
-					</div>
-					{post.metadata.image && (
-						<div className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-md bg-neutral-100 sm:w-32 dark:bg-neutral-900">
-							{/* biome-ignore lint/performance/noImgElement: external image URLs */}
-							<img
-								src={post.metadata.image}
-								alt=""
-								loading="lazy"
-								className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-							/>
+						<div className="min-w-0 flex-1">
+							<h3 className="text-lg font-bold leading-snug tracking-tight text-neutral-900 group-hover:underline group-hover:decoration-neutral-400 group-hover:underline-offset-4 dark:text-neutral-100">
+								{post.metadata.title}
+							</h3>
+							{post.metadata.summary && (
+								<p className="mt-1 line-clamp-2 text-neutral-600 dark:text-neutral-400">
+									{post.metadata.summary}
+								</p>
+							)}
+							<p className="mt-2 text-xs uppercase tracking-wider text-neutral-500">
+								{label && `${label} · `}
+								{formatDate(post.metadata.publishedAt)} ·{" "}
+								{readingTime(countWords(post.content))}
+							</p>
 						</div>
-					)}
-				</Link>
-			))}
+						{post.metadata.image && (
+							<div className="aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-md bg-neutral-100 sm:w-32 dark:bg-neutral-900">
+								{/* biome-ignore lint/performance/noImgElement: external image URLs */}
+								<img
+									src={post.metadata.image}
+									alt=""
+									loading="lazy"
+									className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+								/>
+							</div>
+						)}
+					</Link>
+				);
+			})}
 		</div>
 	);
 }
