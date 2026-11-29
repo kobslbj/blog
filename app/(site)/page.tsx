@@ -7,11 +7,10 @@ export default function Page() {
 				Who am I?
 			</h1>
 			<p className="mb-4">{`I'm Justin Li, an AI product builder and full-stack engineer from Taiwan 🇹🇼.`}</p>
+			<p className="mb-4">{`This blog is where I share what I'm learning.`}</p>
+			<p className="mb-4">{`Outside of work, I love lifting, bouldering, and running.`}</p>
 			<p className="mb-4">
-				{`This blog is where I share what I'm learning about startups.`}
-			</p>
-			<p className="mb-4">
-				{`Always happy to connect with founders and curious builders.`}
+				{`Always happy to connect. Reach out anytime for a coffee chat.`}
 			</p>
 			<p className="mb-4">
 				<a
@@ -23,6 +22,31 @@ export default function Page() {
 			</p>
 
 			<h2 className="mt-12 mb-8 text-2xl font-semibold tracking-tighter">
+				Learning with AI
+			</h2>
+			<p className="mb-4">
+				{`Recently I've been trying to use AI to learn. I read textbooks and lectures with it, then write down what I understand.`}
+			</p>
+			<p className="mb-4">
+				{`I'm inspired by `}
+				<a
+					href="https://wiki.heptabase.com/how-Heptabases-founder-use-Heptabase-for-learning?lang=zh-Hant"
+					target="_blank"
+					rel="noopener noreferrer"
+					className="underline hover:opacity-70"
+				>
+					how Alan Chan (詹雨安), the founder of Heptabase, learns
+				</a>
+				{`. He writes:`}
+			</p>
+			<blockquote className="mb-4 border-l-2 border-neutral-300 pl-4 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+				做筆記本身不是目的，而是達成真正目的的一個過程。
+			</blockquote>
+			<p className="mb-4">
+				{`So the notes here are a way for me to really understand something.`}
+			</p>
+
+			<h2 className="mt-12 mb-8 text-2xl font-semibold tracking-tighter">
 				Why I write
 			</h2>
 			<p className="mb-4">{`I believe words quietly shape people.`}</p>
@@ -30,6 +54,9 @@ export default function Page() {
 			<p className="mb-4">{`It helps me sort out my own thinking.`}</p>
 			<p className="mb-4">
 				{`And sometimes it reaches someone and starts a connection.`}
+			</p>
+			<p className="mb-4">
+				{`It's also where I keep a record of what I learn alongside AI.`}
 			</p>
 
 			<div className="my-8">
