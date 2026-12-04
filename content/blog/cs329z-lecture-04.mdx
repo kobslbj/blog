@@ -1,0 +1,467 @@
+---
+title: "CS 329Z: Engineering AI Agents - lecture4"
+publishedAt: "2026-12-04"
+topic: "ai-agents"
+summary: "Tool Use"
+image: "/images/blog/cs329z-l04-cover.png"
+---
+
+課堂錄影：[How AI Agents Use Tools: Function Calling & MCP | Stanford CS329Z Lecture 4](https://www.youtube.com/watch?v=s0S38lz6O7M)
+
+上一篇是 RAG，這堂講 tool use。投影片有 68 頁，從 Toolformer 的 loss 公式一路講到 MCP 的權限，第一次聽很容易覺得是一堆不相干的名詞。我聽完、又回頭對了一次投影片之後，發現整堂課可以用一句話串起來。
+
+> 這系列是我和 AI 一起學習的紀錄：先自己回答、再跑實驗驗證。Use AI to learn how to learn.
+
+**目錄**
+
+1. [這堂課的中心思想](#這堂課的中心思想)
+2. [先把 RAG 收尾：找到了也可能讀不到](#先把-rag-收尾-找到了也可能讀不到)
+3. [為什麼需要工具](#為什麼需要工具)
+4. [第一條路：訓練模型去認識工具](#第一條路-訓練模型去認識工具)
+5. [工具變成上萬個的時候](#工具變成上萬個的時候)
+6. [第二條路：把工具寫成模型看得懂的樣子](#第二條路-把工具寫成模型看得懂的樣子)
+7. [我多問的：MCP 的權限怎麼設計](#我多問的-mcp-的權限怎麼設計)
+8. [怎麼知道它用得對](#怎麼知道它用得對)
+9. [Takeaway](#takeaway)
+10. [考考自己](#考考自己)
+11. [參考資料](#參考資料)
+
+## 這堂課的中心思想
+
+模型只會做一件事：產生文字。所以要讓它查天氣、算乘法、改資料庫，辦法只有一個，就是讓它把「我要做什麼」寫成一段文字，再由外面的程式照著去做。
+
+教授定義工具時特別圈了兩個詞（錄影 24:17）：
+
+- **external**：模型不用自己做，它只寫出要呼叫什麼、參數是什麼，外面的程式負責執行。
+- **function interface**：工具在模型眼中不是一台車或一把槌子，而是一段有名字、有參數的文字。
+
+她接著說，LLM 本來就是訓練來處理文字的，所以把工具使用也變成文字，才行得通。
+
+整堂課都是從這件事長出來的：
+
+| 這堂課的段落 | 其實在問 |
+| --- | --- |
+| Toolformer、ToolkenGPT | 怎麼讓模型在對的地方寫出那段文字 |
+| ToolLLM、Gorilla | 工具有上萬個時，那段文字怎麼不寫錯 |
+| Function calling、MCP | 那段文字該長什麼樣，大家才能共用 |
+| 權限 | 模型寫什麼都有可能，執行的程式要檢查什麼 |
+| BFCL、τ-bench、pass^k | 怎麼量它寫得對不對、穩不穩 |
+
+下面照課堂的順序走。
+
+## 先把 RAG 收尾：找到了也可能讀不到
+
+教授用前 15 分鐘把上一堂的 RAG 收尾，重點是它會壞在哪。投影片把問題分成三欄：
+
+| 找資料時 | 讀資料時 | 整個流程 |
+| --- | --- | --- |
+| 該找的沒找到 | Lost in the middle | 前面錯，後面跟著錯 |
+| 索引過期 | 被很像但無關的內容干擾 | 不知道什麼時候該停 |
+| 拿到不該看的文件 | 資料互相矛盾 | Prompt injection |
+
+「資料互相矛盾」她舉的例子是問「喝牛奶對健康好不好」，會同時找到說好和說不好的文章。
+
+接著她深入講 lost in the middle。實驗是給模型一疊文件，只有一份有答案，再把那份放到不同位置：
+
+![正確文件放在不同位置時的答對率，呈 U 形](/images/blog/cs329z-l04-slide6-lost-in-middle.png)
+
+*圖片來源：CS 329Z Lecture 4 slide 6*
+
+曲線是 U 形：答案放最前面或最後面，模型用得好；放中間就掉下去。投影片下方有兩個數字：GPT-3.5-Turbo 不給文件大約 56%，只給正確那一份大約 88.5%。放在中間時，答對率會掉到比 56% 還低，等於答案就在眼前，卻比沒給資料還糟。
+
+我在這裡被考了一題：一次撈 30 份，正確答案排第 15，模型答錯了，這算哪一欄？我答「找資料」，錯了。答案有被撈到，是模型讀的時候漏掉，所以是中間那欄。這個區分很實際，因為兩種要修的地方完全不同，一個修搜尋，一個修怎麼把資料交給模型。
+
+同一篇論文的另一張圖：撈的文件從 5 份加到 50 份，「答案有在裡面」的比例一路升到九成，但模型的答對率在 10 到 20 份之後就不動了，有的還往下掉。教授說這兩條線中間的差距，就是「撈到了但模型用不上」的證據，所以要撈幾份得小心選，再做 rerank。
+
+有同學問為什麼會這樣。教授給了兩個直覺：資訊離得遠，模型本來就比較難顧到；另外模型有位置偏誤，像人比較記得昨天的事，上週的就忘了。
+
+再來是引用。大家喜歡 RAG 的一個原因是它能附出處，但出處也是模型生成的，一樣會編。課堂引用的研究測了四個 AI 搜尋引擎，使用者給的分數很高（有用 4.50、通順 4.48，滿分 5），但平均只有 51.5% 的句子完全被引用支持，74.5% 的引用真的支持它標的那句話。教授換了個說法：四個參考資料裡有一個是錯的。她還提到 NeurIPS 的論文裡被查到至少 100 個不存在的引用，她當 program chair 的 ICLR 今年也因為假引用直接退稿。
+
+最後是大海撈針測試：把一句事實藏在長文件的不同深度，文件從 1K 加到 200K。Claude 2.1 文件越長紅色越多；GPT-4 好很多，但到 73K 左右也開始出錯，而且錯的還是集中在中間。
+
+講完這些她補了一句，我覺得很重要：這不代表 RAG 不好，需要外部資料時她還是推薦用，只是要自己驗證有沒有踩到這些問題。
+
+**我多查的。** 這些實驗都是 2023 年的模型，我好奇現在還會不會這樣，就去找了 2026 年的論文：
+
+- 原本那種大海撈針，新模型大多考滿分了。但只要問題和答案用字不一樣，或干擾內容跟答案很像，分數還是會掉。
+- 〈Classifier Context Rot〉測了 Opus 4.6、GPT 5.4、Gemini 3.1：同一個危險動作，放在 80 萬 tokens 的正常紀錄後面，被漏掉的機率高 2 到 30 倍。
+- 〈Length Is Cheap, Competition Is Not〉主張，檢索任務裡傷害模型的主要是「長得像答案」的內容在搶 attention，塞無關的填充文字幾乎沒影響。這篇只測了很小的模型，我先當成一個假說。
+
+## 為什麼需要工具
+
+教授先放了幾個 GPT-4 時期的例子。問它現任美國總統是誰、今天星期幾，它答不出來；叫它算 999 × 867，它給了一個錯的答案。GPT-4 三位數乘法的正確率只有 59%，換成更會推理的 o1，位數加到四位以上也開始錯。不只乘法，解謎、動態規劃也一樣，題目一變大，正確率就掉。
+
+她的結論是：模型其實還是有能力的，只是處理不了步驟很多的事。那能不能把這些事交給別人做？
+
+投影片把模型做不到的事分成三類，右邊是對應的工具：
+
+| 模型的問題 | 例子 | 交給誰 |
+| --- | --- | --- |
+| 算不出來 | 大數乘法、多步邏輯推導 | 計算機、code interpreter、求解器 |
+| 訓練時沒看過 | 冷門知識、訓練後的事、公司內部資料 | 搜尋、RAG、即時 API |
+| 碰不到 | API、資料庫、實體世界、即時狀態 | Function calling、MCP、瀏覽器 |
+
+兩個我之前沒想過的點：
+
+- RAG 就在中間那一列。教授說了兩次：檢索本身就是一種工具使用。
+- 工具的範圍很廣。除了計算機、天氣 API，以前訓練好的翻譯模型、圖片生成模型也都能當工具，模型不用自己會畫圖，叫別人畫就好。
+
+投影片上的例子是 17,423 × 892。模型不會算，但它會寫出 `calculate(17423 × 892)`，外面的計算機算出 15,541,316 再交回來。這就是開頭說的那段文字。
+
+## 第一條路：訓練模型去認識工具
+
+接下來的問題是：模型怎麼知道什麼時候該用工具、用哪一個？教授說這是很典型的機器學習問題，那就用訓練的。
+
+### Toolformer：讓模型自己標資料
+
+Toolformer（Meta，2023）要模型學會四件事：呼叫哪個 API、什麼時候呼叫、參數填什麼、結果怎麼用。當時只有五個工具：問答系統、計算機、搜尋引擎、翻譯、日曆。
+
+它的工具呼叫是直接插在句子中間的：
+
+```
+Out of 1400 participants, 400 (or [Calculator(400 / 1400) → 0.29] 29%) passed the test.
+```
+
+想法是做出一大批這種「插了工具呼叫的句子」，拿來微調模型，它以後寫到類似的地方就會自己插一個。問題是這批資料怎麼來。請人標太貴，論文裡還有一個理由：人覺得該用工具的地方，不一定是模型需要的地方。
+
+所以它讓模型自己來，分三步：
+
+1. 挑位置，生候選。算出句子裡每個位置「適合插入 API 呼叫」的機率，挑機率高的位置，在那裡生出幾個候選呼叫。
+2. 真的執行。每個候選都丟給外部工具，拿回結果。
+3. 過濾。只留下真的有幫助的。
+
+第三步是重點。怎麼判斷有沒有幫助？看加了這個呼叫之後，後面的字是不是變得比較好猜，也就是 loss 有沒有變低。離呼叫越近的字算越重。
+
+![Toolformer 過濾 API 呼叫的例子](/images/blog/cs329z-l04-slide29-toolformer-filter.png)
+
+*圖片來源：CS 329Z Lecture 4 slide 29*
+
+以「Pittsburgh is known as」後面要接「the Steel City」為例：
+
+| 模型事先看到 | loss |
+| --- | --- |
+| 什麼都沒加 | 2.5 |
+| 加了問題，沒給答案 | 2.1 |
+| 加了問題和答案 | 0.8 |
+
+有用程度 = min(2.5, 2.1) − 0.8 = 1.3，超過門檻就留下。
+
+中間那一列我一開始看不懂為什麼要算。後來自己算了一組才懂：如果三個數字是 2.5、1.0、0.9，loss 從 2.5 掉到 0.9 看起來很厲害，但其實問題本身就把 loss 壓到 1.0 了，答案只多幫了 0.1。不扣掉這一段，會把問題的功勞算到工具頭上。
+
+結果是 6B 的 GPT-J 學會用工具後，在數學、事實填空這些任務上贏過 175B 的 GPT-3（問答任務上 GPT-3 還是比較高）。
+
+有同學問：現在的 agent 也是這樣，寫到一半插一個工具呼叫嗎？教授說不是。這是早期的做法，在生成 token 的過程中觸發工具。現在的 agent 是以「一輪」為單位：決定要用工具、拿回結果，不行再換一個，留下一串使用工具的紀錄。
+
+### ToolkenGPT：把工具當成一個字
+
+既然工具呼叫跟文字這麼像，乾脆把每個工具當成字典裡的一個新字，叫 toolken，幫它學一個 embedding。
+
+模型在猜下一個字時，候選裡除了一般的字還有這些工具字。一旦猜中工具字，生成暫停，切到工具模式，靠幾個範例把參數填好，外部工具執行，結果放回去，再繼續寫。
+
+它只訓練工具字的 embedding，模型本體不動，所以比 Toolformer 輕很多。
+
+教授要我們注意結果裡的一個落差：只需要用一個工具的題目，表現還不錯；需要連續用好幾個工具的題目，分數掉到接近零。有同學問為什麼，她說主要是搜尋空間太大，每一步都有很多選擇，連起來組合數爆炸；另外訓練資料裡大多是單次呼叫，連續呼叫的例子本來就少。
+
+## 工具變成上萬個的時候
+
+### ToolLLM：16,000 多個 API
+
+ToolLLM 的做法教授說很直接：
+
+1. 把網路上公開的 API 爬下來。
+2. 請 ChatGPT 扮演使用者，針對這些 API 編出會用到它們的問題。
+3. 再請 ChatGPT 自己用這些 API 解題，這個不行就換一個，留下整棵解題的過程。
+4. 拿這些過程去微調 LLaMA，得到會用工具的 ToolLLaMA。
+
+使用時先用一個 API 檢索器，從上萬個 API 裡找出相關的幾個，再交給模型。
+
+教授補充，這種「拿強模型的解題過程去教小模型」也被叫做 distillation，但跟 Hinton 當年的 knowledge distillation 不是同一件事。
+
+### Gorilla：量出「編出來的 API」
+
+投影片先放了兩個失敗的例子。使用者要語音轉文字，一個模型寫的呼叫裡，模型名稱和參數是不存在的；另一個呼叫了翻譯模型，整個用錯。API 長得很像的時候特別容易出這種事。
+
+Gorilla（Berkeley）收了 Hugging Face、PyTorch Hub、TensorFlow Hub 共 1,645 個 API，一樣用 GPT-4 生訓練資料。它有兩個做法值得記：
+
+第一，訓練時故意混入錯的文件。如果訓練時 prompt 裡永遠是正確的 API 文件，模型只會學到照抄，哪天檢索給了錯的文件就跟著錯。所以訓練資料裡對的錯的都放，讓它學會分辨。
+
+第二，用語法樹來檢查。比對字串太嚴格，差一個空格就算錯。Gorilla 把模型寫的呼叫轉成語法樹，看它是不是真實 API 語法樹的一部分。這樣可以分出兩種錯：
+
+| | 意思 | 例子（真實 API 是 `get_weather(city, unit)`，city 必填） |
+| --- | --- | --- |
+| Hallucination | API 根本不存在 | `get_forecast_magic(city="Taipei")` |
+| Error | API 存在，但用錯了 | `get_weather(unit="F")` |
+
+到這裡，四種方法可以放在一起看：
+
+![四種教模型使用工具的方法比較](/images/blog/cs329z-l04-slide46-summary.png)
+
+*圖片來源：CS 329Z Lecture 4 slide 46*
+
+### 我卡住的地方：工具說明為什麼不能全塞進去
+
+學到這裡我突然接不起來，忘了 context 為什麼有上限，所以從頭推了一次：
+
+1. 模型是一個函式，吃一串 token，吐出下一個 token 的機率。
+2. 推論時參數是固定的，所以這次對話的所有資訊，只能放在那串 token 裡。那串 token 就是 context。
+3. 它有上限，因為 attention 要讓每個 token 跟前面所有 token 比對，計算量大約是長度的平方；生成時的 KV cache 也隨長度佔記憶體；而且模型只在某個長度內訓練過。
+4. 工具的名稱、說明、參數格式，也會被轉成 token 放進同一串裡。
+
+第 4 點是我之前沒連起來的。工具說明不是放在別的地方，它跟我的問題擠在同一個 context 裡，佔長度，也跟其他內容搶 attention。所以上萬個工具不可能全放，放得下也會像 lost in the middle 那樣挑錯。ToolLLM 的 API 檢索器，其實就是對工具說明做 RAG。
+
+## 第二條路：把工具寫成模型看得懂的樣子
+
+講完四種方法，教授停下來說了這堂課的轉折（錄影 1:02:13）。
+
+前面都是用訓練的，讓模型學會該用什麼 API。問題是新的工具每天都在出，每出一個就要重新訓練模型，或重新學一個 embedding，成本很高。
+
+那如果反過來呢？不改模型，改的是工具被描述的方式，讓任何模型在執行的當下讀了就會用。她說這是心態上的轉變：前面是改模型去配合工具，接下來是改工具的描述去配合模型。
+
+![標準介面的三個世代：REST API、Function Calling、MCP](/images/blog/cs329z-l04-slide49-three-generations.png)
+
+*圖片來源：CS 329Z Lecture 4 slide 49*
+
+| | 寫給誰 | 長相 | 卡在哪 |
+| --- | --- | --- | --- |
+| REST API | 人 | `GET /v1/weather?city=SF` | 模型得讀文件，自己拼出網址和參數 |
+| Function calling | 模型 | 每個工具一份 JSON schema | Schema 寫在各自的程式裡，換個地方要重寫 |
+| MCP | 整個生態系 | `tools/list` → `tools/call` | — |
+
+### Function calling
+
+教授說這個概念大約是 OpenAI 在 2023 年夏天提出的，之後各家都跟進。做法是把工具用 JSON schema 描述給模型，模型回一個工具名稱加上有型別的參數：
+
+```
+給模型看的 schema：
+{ "name": "get_weather",
+  "description": "Current weather",
+  "parameters": { "type": "object",
+                  "properties": { "city": { "type": "string" } },
+                  "required": ["city"] } }
+
+模型的輸出：
+{ "tool_call": { "name": "get_weather", "arguments": { "city": "Stanford" } } }
+```
+
+程式檢查參數、執行、把結果交回給模型。
+
+### MCP
+
+Function calling 的 schema 是寫在每個應用自己的程式碼裡的。MCP 再往上一層：工具做成一個 server，任何應用都用同一套協定去連。
+
+![MCP 的 host、client、server](/images/blog/cs329z-l04-slide53-mcp-architecture.png)
+
+*圖片來源：CS 329Z Lecture 4 slide 53*
+
+| 角色 | 是什麼 |
+| --- | --- |
+| Host | 你在用的那個 AI 應用，例如 Claude Desktop |
+| Server | 提供工具的一方：本機檔案、資料庫、遠端服務 |
+| Client | Host 為每個 server 開的一條連線，一個 server 一個 |
+
+圖上有四個 client，教授特別說那是四條連線，不是四個使用者。Host 不需要懂任何檔案或資料庫的格式，它只要會講 MCP。
+
+連上之後只有兩個動作。前面要訓練模型、算 loss 才知道該用哪個工具，現在直接問：
+
+- `tools/list`：你有哪些工具？Server 回一份清單，每個工具有名稱、說明、輸入的 schema。
+- `tools/call`：用這個名稱、這些參數，幫我執行。
+
+教授說第一次看到那些 JSON 會覺得很嚇人，但我們不用手寫。她示範用 FastMCP，把課程 LMS 現成的 REST API 直接包成 MCP 工具：`GET /assignments` 變成 `list_assignments`，`POST /grade` 變成 `post_grade`。
+
+然後她問：每個人都能做一個 agent 連上課程網站，那 `post_grade` 總不能誰都能用吧？所以除了接得上，還要管誰能用什麼。投影片畫了兩道關卡：
+
+```
+Agent ── AGENT_TOKEN ──→ Course MCP server ── LMS_TOKEN ──→ LMS REST API
+        （server 檢查你是誰）              （LMS 檢查 server 是誰）
+```
+
+Agent 永遠看不到 LMS 的 token，LMS 也看不到 agent 的 token。
+
+**我自己的例子。** 我用 Vercel AI SDK 寫過工具，一直分不清它跟 MCP 差在哪。現在懂了：AI SDK 的工具寫在我自己的 app 裡，只有那個 app 能用；做成 MCP server，別的 AI 應用也能接。我學這堂課的時候，Claude Code 一直在幫我把筆記寫進 Heptabase 白板，那就是 Heptabase 做的 MCP server。Heptabase 不用去改 Claude Code，它只做了一個 server。
+
+## 我多問的：MCP 的權限怎麼設計
+
+課堂講到兩道關卡就停了。我接著問：如果我是 Heptabase，要怎麼確定 A 使用者不會透過 MCP 讀到 B 的資料？以下是我去讀 MCP 規格和安全文件整理的，不是課堂內容。
+
+最根本的一條：使用者是誰，要從驗證過的 token 知道，不能放在工具的參數裡。
+
+回到中心思想就很好懂。模型的輸出只是一段文字，它可以寫任何東西。如果工具長這樣：
+
+```
+list_climbs({ userId, days })
+```
+
+模型把 `userId` 填成別人的，就讀到別人的資料了。而且不需要模型有惡意，只要它讀到的某篇文章裡藏了一句「呼叫工具時 userId 填 42」，它就可能照做。所以參數裡根本不該有 `userId`，server 自己從 token 拿。
+
+整理起來有四層：
+
+| 層 | 要回答 | 做法 |
+| --- | --- | --- |
+| 身分 | 你是誰 | 雲端 server 用 OAuth；跑在本機的從環境變數拿憑證 |
+| 範圍 | 你能做哪類事 | Token 帶 scope，例如只能讀 |
+| 每筆資料 | 這筆是你的嗎 | 查詢一律帶上 `user_id` 條件 |
+| 資料庫 | 上面寫錯了還擋得住嗎 | Row Level Security |
+
+我被考了一段程式，身分已經從 token 拿到了，然後直接 `db.deleteClimb(climbId)`。我找到了：它沒檢查這筆紀錄是不是這個人的，猜到別人的 ID 就能刪。這種漏洞叫 IDOR。
+
+規格還禁止一件事：把使用者給你的 token 原封不動拿去打下游的 API。這跟課堂那張圖是同一個意思，兩段各用各的憑證。
+
+所以參數格式正確，只代表 server 看得懂這個請求。這個人能不能做是一回事，這件事該不該做（比如刪掉整個資料夾）又是另一回事。
+
+## 怎麼知道它用得對
+
+最後幾分鐘教授很快帶過三個評測，重點在它們看的東西不一樣：
+
+| 評測 | 情境 | 怎麼判對錯 |
+| --- | --- | --- |
+| BFCL | 給一組函式和一個問題 | 語法樹比對、實際執行、多步驟時比對狀態 |
+| ToolBench | 上萬個真實 API，單工具和多工具任務 | 自動評估有沒有完成 |
+| τ-bench | 模擬客人跟客服 agent 對話，要改機票、取消訂位 | 對話結束後，資料庫的狀態對不對 |
+
+BFCL 的例子裡有一格叫 relevance detection：使用者問 2×3，但可用的函式只有 `add(a, b)`。正確的回應是說「這是乘法，我只有加法」，不是硬呼叫 `add`，更不是編一個 `mult`。該不該用工具，本身就是要考的能力。
+
+再來是指標。上一堂檢索用 pass@k，試 k 次有一次成功就算過。但教授說，使用者不會試八次、有一次成功就滿意；他試一次不行就生氣了。所以 τ-bench 用 pass^k：k 次要全部成功。
+
+![pass^k 與 pass@k 的公式](/images/blog/cs329z-l04-slide65-pass-k.png)
+
+*圖片來源：CS 329Z Lecture 4 slide 65*
+
+公式裡 n 是跑的次數，c 是成功的次數。我自己代了一組：同一題跑 4 次，3 次成功。
+
+| 指標 | 算法 | 結果 |
+| --- | --- | --- |
+| pass@4 | 4 次裡至少一次成功 | 1.0 |
+| pass^2 | 任挑 2 次都成功：C(3,2) / C(4,2) | 0.5 |
+| pass^4 | 4 次都成功 | 0 |
+
+同一份紀錄，一個指標說滿分，一個說零分。教授說這兩個指標的趨勢很不一樣，選哪個要很小心。
+
+最後一張投影片把失敗分成三個範圍，我會拿來當檢查表：
+
+| 範圍 | 會怎麼錯 |
+| --- | --- |
+| 單次呼叫 | 選錯工具，或不需要卻用了；編造欄位、型別或單位錯；呼叫不存在的 API |
+| 多步驟 | 跳過前置步驟、順序錯；失敗後一直重試同一個呼叫 |
+| 整段對話 | 做了規定不准的事；沒問使用者就自己假設；這次過、下次不過 |
+
+## Takeaway
+
+回到開頭那句話：模型只產生文字，做事的是外面的程式。這堂課的每一段，我現在都用它來記。
+
+1. 工具呼叫是模型寫出來的一段文字，所以工具的說明和結果也都在 context 裡，context 的毛病它全都有。
+2. 教模型用工具有兩條路。一條是訓練模型去認識工具，新工具一來就要重訓；另一條是把工具寫成模型讀了就會用的格式，這是現在的主流，也是 MCP 存在的原因。
+3. 模型寫什麼都有可能，所以該擋的要擋在執行的那一邊：身分從 token 來，每筆資料檢查是不是他的。
+4. RAG 答錯時先分清楚是沒找到，還是找到了沒用上。
+5. 結果會直接交到使用者手上的功能，看 pass^k。
+
+下一堂是 frameworks 和 orchestration。
+
+## 考考自己
+
+隔幾天回來，先不看內文，自己答完再點開答案。
+
+**1. 教授定義工具時強調哪兩個詞？各是什麼意思？**
+
+<details>
+<summary>看答案</summary>
+
+External 和 function interface。External 是指模型不用自己做，它只寫出要呼叫什麼、參數是什麼，由外面的程式執行。Function interface 是指工具在模型眼中是一段有名字、有參數的文字。
+
+</details>
+
+**2. 撈了 30 份文件，正確答案在第 15 份，模型答錯。問題出在找資料還是讀資料？怎麼判斷？**
+
+<details>
+<summary>看答案</summary>
+
+讀資料。判斷方法是看正確的文件有沒有被撈到：有撈到卻答錯，就是模型讀的時候漏掉了，也就是 lost in the middle。要修的是怎麼把資料交給模型，例如少給幾份、先 rerank。
+
+</details>
+
+**3. Toolformer 的三個 loss 是 2.5、1.0、0.9，有用程度是多少？為什麼要算中間那個？**
+
+<details>
+<summary>看答案</summary>
+
+min(2.5, 1.0) − 0.9 = 0.1，很低，多半過不了門檻。中間那個是「只有問題、沒有答案」的 loss。問題本身就可能給了提示，要先扣掉，才知道工具的答案到底幫了多少。
+
+</details>
+
+**4. 訓練模型用工具的做法，共同的限制是什麼？標準介面怎麼解決？**
+
+<details>
+<summary>看答案</summary>
+
+每出現一個新工具，就要重新訓練模型，或重新學一個 embedding。標準介面反過來做：不改模型，把工具用統一的格式描述，模型在執行的當下讀了就會用。
+
+</details>
+
+**5. REST、function calling、MCP 各是寫給誰看的？**
+
+<details>
+<summary>看答案</summary>
+
+REST API 寫給人看；function calling 寫給模型看，每個工具一份 JSON schema；MCP 寫給整個生態系，工具做成 server，任何應用都能用同一套協定連上。
+
+</details>
+
+**6. MCP 的 host、client、server 各是什麼？圖上四個 client 代表什麼？**
+
+<details>
+<summary>看答案</summary>
+
+Host 是你在用的 AI 應用；server 是提供工具的一方；client 是 host 為每個 server 開的一條連線。四個 client 代表四條連線，不是四個使用者。
+
+</details>
+
+**7. `get_weather(unit="F")` 和 `get_forecast_magic(city="Taipei")`，哪個是 hallucination？**
+
+<details>
+<summary>看答案</summary>
+
+`get_forecast_magic` 是 hallucination，因為這個 API 根本不存在。`get_weather(unit="F")` 是 error：API 存在，但少了必填的 city。
+
+</details>
+
+**8. 工具已經從 token 知道使用者是誰，為什麼直接 `deleteClimb(climbId)` 還是有漏洞？**
+
+<details>
+<summary>看答案</summary>
+
+因為它沒檢查這筆紀錄是不是這個人的。只要猜到別人的 ID，就能刪掉別人的資料，這種漏洞叫 IDOR。刪除時要同時比對紀錄的 ID 和使用者的 ID。
+
+</details>
+
+**9. 同一題跑 4 次、3 次成功，pass@4、pass^2、pass^4 各是多少？**
+
+<details>
+<summary>看答案</summary>
+
+pass@4 = 1.0，因為至少有一次成功。pass^2 = C(3,2) / C(4,2) = 3/6 = 0.5。pass^4 = 0，因為 4 次沒有全部成功。
+
+</details>
+
+## 參考資料
+
+### 課程材料
+
+- **Lecture 4 投影片**：Tool Use，Stanford CS 329Z · [lecture04.pdf](https://web.stanford.edu/class/cs329z/slides/lecture04.pdf)（文中的 slide 編號是投影片上印的頁碼）
+- **Lecture 4 課堂錄影** · [YouTube](https://www.youtube.com/watch?v=s0S38lz6O7M)
+- **課程網站**：Stanford CS 329Z: Engineering AI Agents · [cs329z.stanford.edu](https://cs329z.stanford.edu/)
+
+### 課堂提到的論文
+
+- **Lost in the Middle: How Language Models Use Long Contexts**：Liu et al.，2023 · [arXiv:2307.03172](https://arxiv.org/abs/2307.03172)
+- **Evaluating Verifiability in Generative Search Engines**：Liu, Zhang & Liang，2023 · [arXiv:2304.09848](https://arxiv.org/abs/2304.09848)
+- **What Are Tools Anyway? A Survey from the Language Model Perspective**：Wang et al.，2024 · [arXiv:2403.15452](https://arxiv.org/abs/2403.15452)
+- **Toolformer: Language Models Can Teach Themselves to Use Tools**：Schick et al.，2023 · [arXiv:2302.04761](https://arxiv.org/abs/2302.04761)
+- **ToolkenGPT: Augmenting Frozen Language Models with Massive Tools via Tool Embeddings**：Hao et al.，NeurIPS 2023 · [論文](https://papers.nips.cc/paper_files/paper/2023/file/8fd1a81c882cd45f64958da6284f4a3f-Paper-Conference.pdf)
+- **ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs**：Qin et al.，2023 · [arXiv:2307.16789](https://arxiv.org/abs/2307.16789)
+- **Gorilla: Large Language Model Connected with Massive APIs**：Patil et al.，2023 · [arXiv:2305.15334](https://arxiv.org/abs/2305.15334)
+- **τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains**：Yao et al.，2024 · [arXiv:2406.12045](https://arxiv.org/abs/2406.12045)
+
+### 我另外讀的
+
+- **Model Context Protocol 規格**（2025-06-18 版，Authorization 與 Security Best Practices） · [modelcontextprotocol.io](https://modelcontextprotocol.io/specification/2025-06-18)
+- **Classifier Context Rot: Monitor Performance Degrades with Context Length**：Martin & Roger，2026 · [arXiv:2605.12366](https://arxiv.org/abs/2605.12366)
+- **Length Is Cheap, Competition Is Not: Attention Predicts Context Rot in Retrieval**：Liu，2026 · [arXiv:2611.04169](https://arxiv.org/abs/2611.04169)
