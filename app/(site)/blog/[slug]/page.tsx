@@ -8,6 +8,8 @@ import {
 	getBlogPost,
 	getBlogPosts,
 	getPinnedPosts,
+	getPostDescription,
+	getPostLanguage,
 	getPostsByTopic,
 } from "lib/content";
 import { siteConfig } from "lib/site";
@@ -36,26 +38,32 @@ export async function generateMetadata({
 		return;
 	}
 
-	const { title, publishedAt, summary, image } = post.metadata;
+	const { title, publishedAt, image } = post.metadata;
+	const description = getPostDescription(post);
+	const url = `${siteConfig.url}/blog/${post.slug}`;
 	const ogImage = image
 		? image
 		: `${siteConfig.url}/og?title=${encodeURIComponent(title)}`;
 
 	return {
 		title,
-		description: summary,
+		description,
+		alternates: { canonical: url },
+		authors: [{ name: siteConfig.author, url: `${siteConfig.url}/about` }],
 		openGraph: {
 			title,
-			description: summary,
+			description,
 			type: "article",
 			publishedTime: publishedAt,
-			url: `${siteConfig.url}/blog/${post.slug}`,
+			authors: [siteConfig.author],
+			locale: getPostLanguage(post) === "zh-Hant" ? "zh_TW" : "en_US",
+			url,
 			images: [{ url: ogImage }],
 		},
 		twitter: {
 			card: "summary_large_image",
 			title,
-			description: summary,
+			description,
 			images: [ogImage],
 		},
 	};
@@ -88,7 +96,11 @@ export default async function BlogPost({ params }: Props) {
 		headline: post.metadata.title,
 		datePublished: post.metadata.publishedAt,
 		dateModified: post.metadata.publishedAt,
-		description: post.metadata.summary,
+		description: getPostDescription(post),
+		inLanguage: getPostLanguage(post),
+		wordCount: words,
+		mainEntityOfPage: `${siteConfig.url}/blog/${post.slug}`,
+		...(topic && { articleSection: topic.label }),
 		image: post.metadata.image
 			? `${siteConfig.url}${post.metadata.image}`
 			: `${siteConfig.url}/og?title=${encodeURIComponent(post.metadata.title)}`,
@@ -96,7 +108,37 @@ export default async function BlogPost({ params }: Props) {
 		author: {
 			"@type": "Person",
 			name: siteConfig.author,
+			url: `${siteConfig.url}/about`,
 		},
+		publisher: {
+			"@type": "Person",
+			name: siteConfig.author,
+			url: siteConfig.url,
+		},
+	};
+
+	const breadcrumbLd = {
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		itemListElement: [
+			{ name: "Blog", item: `${siteConfig.url}/blog` },
+			...(topic
+				? [
+						{
+							name: topic.label,
+							item: `${siteConfig.url}/blog/topic/${topic.slug}`,
+						},
+					]
+				: []),
+			{
+				name: post.metadata.title,
+				item: `${siteConfig.url}/blog/${post.slug}`,
+			},
+		].map((entry, index) => ({
+			"@type": "ListItem",
+			position: index + 1,
+			...entry,
+		})),
 	};
 
 	return (
@@ -107,7 +149,13 @@ export default async function BlogPost({ params }: Props) {
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD for SEO, data is safely serialized
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
-			<article>
+			<script
+				type="application/ld+json"
+				suppressHydrationWarning
+				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD for SEO, data is safely serialized
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+			/>
+			<article lang={getPostLanguage(post)}>
 				<header>
 					{topic && (
 						<p className="mb-3 text-xs uppercase tracking-wider text-neutral-500">

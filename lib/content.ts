@@ -1,11 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
+import { excerpt } from "./text";
 import { getTopic } from "./topics";
 
 export type PostMetadata = {
 	title: string;
 	publishedAt: string;
 	summary?: string;
+	// Search-result description. Falls back to the summary, then to the opening paragraph.
+	description?: string;
 	image?: string;
 	topic?: string;
 	draft?: boolean;
@@ -114,6 +117,7 @@ function toPostMetadata(raw: Record<string, FrontmatterValue>): PostMetadata {
 		title: String(raw.title ?? ""),
 		publishedAt: String(raw.publishedAt ?? ""),
 		summary: raw.summary ? String(raw.summary) : undefined,
+		description: raw.description ? String(raw.description) : undefined,
 		image: raw.image ? String(raw.image) : undefined,
 		topic: raw.topic ? String(raw.topic) : undefined,
 		draft: raw.draft === true,
@@ -198,6 +202,7 @@ export function writePost(
 		title: metadata.title,
 		publishedAt: metadata.publishedAt,
 		summary: metadata.summary,
+		description: metadata.description,
 		image: metadata.image,
 		topic: metadata.topic,
 		draft: metadata.draft ? true : undefined,
@@ -247,4 +252,20 @@ export function getPinnedPosts(
 	return getBlogPosts(options).filter(
 		(post) => post.metadata.topic === topicSlug && post.metadata.pinned,
 	);
+}
+
+// A summary this short is a subtitle ("Tool Use"), not something to show in search results.
+const MIN_DESCRIPTION_LENGTH = 30;
+
+/** Meta description for a post: the explicit one, a long-enough summary, or the opening paragraph. */
+export function getPostDescription(post: Post): string {
+	const { description, summary } = post.metadata;
+	if (description) return description;
+	if (summary && summary.length >= MIN_DESCRIPTION_LENGTH) return summary;
+	return excerpt(post.content) || summary || "";
+}
+
+/** "zh-Hant" for posts written in Chinese, "en" otherwise. */
+export function getPostLanguage(post: Post): "zh-Hant" | "en" {
+	return /\p{Script=Han}/u.test(post.content) ? "zh-Hant" : "en";
 }

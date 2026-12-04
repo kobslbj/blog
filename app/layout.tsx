@@ -38,6 +38,10 @@ export const metadata: Metadata = {
 		locale: "en_US",
 		type: "website",
 	},
+	twitter: {
+		card: "summary_large_image",
+		creator: "@juuuustin__00",
+	},
 	alternates: {
 		types: {
 			"application/rss+xml": `${siteConfig.url}/rss`,

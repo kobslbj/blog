@@ -75,6 +75,7 @@ export async function savePost(
 		title: input.title.trim(),
 		publishedAt: input.publishedAt || today(),
 		summary: input.summary.trim() || undefined,
+		description: existing.metadata.description,
 		image: input.image.trim() || undefined,
 		// A tab opened before topics existed sends no topic; keep what is on disk.
 		topic:
@@ -120,6 +121,7 @@ export async function setPublished(
 			title: input.title.trim(),
 			publishedAt: input.publishedAt || today(),
 			summary: input.summary.trim() || undefined,
+			description: existing.metadata.description,
 			image: input.image.trim() || undefined,
 			topic:
 				input.topic === undefined

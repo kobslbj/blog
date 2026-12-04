@@ -37,3 +37,33 @@ export function countWords(text: string): number {
 export function readingTime(words: number): string {
 	return `${Math.max(1, Math.round(words / 220))} min read`;
 }
+
+/** Plain-text opening of a Markdown/MDX body, for meta descriptions. Skips headings, quotes, lists, tables and code. */
+export function excerpt(markdown: string, maxLength = 155): string {
+	const paragraphs = markdown
+		.replace(/```[\s\S]*?```/g, "")
+		.split(/\n{2,}/)
+		.map((block) => block.trim())
+		.filter(
+			(block) =>
+				block && !/^(#|>|<|\||!\[|[-*+] |\d+\. |\*\*[^*]+\*\*$)/.test(block),
+		);
+	const text = paragraphs
+		.join(" ")
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+		.replace(/<[^>]+>/g, "")
+		.replace(/[*_`~]/g, "")
+		.replace(/\s+/g, " ")
+		.trim();
+	// Search results cut by display width, and a CJK character is about twice as wide as a Latin one.
+	let width = 0;
+	let end = 0;
+	for (const char of text) {
+		width += /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(char) ? 2 : 1;
+		if (width > maxLength) break;
+		end += char.length;
+	}
+	if (end >= text.length) return text;
+	return `${text.slice(0, end).trimEnd()}…`;
+}
