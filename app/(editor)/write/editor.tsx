@@ -623,7 +623,7 @@ export function Editor({ post }: { post: Post }) {
 				)}
 
 				{showPreview && (
-					<div className="mx-auto w-full max-w-xl px-6 py-12 sm:py-16">
+					<div className="mx-auto w-full max-w-3xl px-6 py-12 sm:py-16">
 						<h1 className="title font-semibold text-2xl tracking-tighter">
 							{form.title || <span className="text-neutral-400">Untitled</span>}
 						</h1>

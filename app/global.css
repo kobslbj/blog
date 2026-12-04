@@ -251,7 +251,15 @@ table {
 	display: block;
 	max-width: fit-content;
 	overflow-x: auto;
+}
+
+/* Cells wrap; headers stay on one line so narrow columns keep a readable width. */
+.prose th {
 	white-space: nowrap;
+}
+
+.prose td {
+	vertical-align: top;
 }
 
 .prose th,
@@ -332,4 +340,17 @@ table {
 		opacity: 0;
 		transform: scale(0.96);
 	}
+}
+
+/* Click-to-reveal answers in posts: <details><summary>…</summary>…</details> */
+.prose details {
+	@apply my-3 rounded-lg border border-neutral-200 px-4 py-2 dark:border-neutral-800;
+}
+
+.prose summary {
+	@apply cursor-pointer select-none text-sm text-neutral-600 dark:text-neutral-400;
+}
+
+.prose details[open] summary {
+	@apply mb-1;
 }
