@@ -21,11 +21,12 @@ image: "/images/blog/cs329z-l05-cover.png"
 4. [LangGraph：把流程畫成圖](#langgraph-把流程畫成圖)
 5. [開源 harness：同一個模型不同的外殼](#開源-harness-同一個模型不同的外殼)
 6. [Temporal：掛了也能接著跑](#temporal-掛了也能接著跑)
-7. [Best practices](#best-practices)
-8. [課堂之外：我追問的六個問題](#課堂之外-我追問的六個問題)
-9. [Takeaway](#takeaway)
-10. [考考自己](#考考自己)
-11. [參考資料](#參考資料)
+7. [Telemetry：看得到發生了什麼](#telemetry-看得到發生了什麼)
+8. [Best practices](#best-practices)
+9. [課堂之外：我追問的六個問題](#課堂之外-我追問的六個問題)
+10. [Takeaway](#takeaway)
+11. [考考自己](#考考自己)
+12. [參考資料](#參考資料)
 
 ## 這堂課的中心思想
 
@@ -44,8 +45,8 @@ image: "/images/blog/cs329z-l05-cover.png"
 | DSPy | 把欄位定義轉成 prompt、解析輸出、照 metric 自動改 prompt | 資料、metric 量什麼、流程怎麼走 |
 | LangGraph | 帶著 state 照圖執行、每一步存檔、暫停和接回來 | 圖怎麼畫、每個 node 做什麼、條件怎麼訂 |
 | Agent harness | 整個 agent 迴圈、工具、context 管理 | 選哪一個、給它多少權限、在自己的任務上量它 |
-| Temporal | 失敗重試、機器掛了從紀錄接著跑、長時間等待 | 流程的程式碼要確定性、副作用要能安全重做 |
-| LangSmith、MLflow、Langfuse | 記錄每一步的輸入、輸出、時間、成本 | 判斷結果好不好 |
+| Temporal | 失敗重試、機器掛了從紀錄接著跑、長時間等待 | 流程的程式碼每次重跑都要做出一樣的決定、副作用要能安全重做 |
+| LangSmith、MLflow、Langfuse | 記錄每一步的輸入、輸出、時間、成本 | 訂出什麼叫好：標準答案和 metric |
 
 下面照課堂的順序走。文中的投影片頁碼指 PDF 頁碼。
 
@@ -61,11 +62,19 @@ L01 講過 System、Data、Evals 三層。這堂課拿它來定義「engineer」
 | System | 一個模型、一個 workflow、一個 agent |
 | Evaluation + Metric | pass rate、exact match、LLM judge、成本與延遲 |
 
-講者的說法是：把系統兜出來就叫 build，他今天也會示範不用任何資料和 eval 就做出 agent。要叫 engineer，三樣都要有。這不是口號，後面 DSPy 的 optimizer 沒有資料和 metric 就完全不能跑。
+講者的說法是：把系統兜出來就叫 build，他今天也會示範不用任何資料和 eval 就做出 agent。要叫 engineer，三樣都要有。後面就有實際的例子：DSPy 的 optimizer 沒有資料和 metric 就完全不能跑。
 
 ### 控制流程在誰手上
 
-接著是一條線（投影片第 14 到 16 頁），從「程式決定一切」到「模型決定一切」。判斷一個系統在線上的哪裡，只看一件事：下一步由誰決定。
+接著是一條線（投影片第 14 到 16 頁），上面有三個位置：
+
+| 位置 | 下一步由誰決定 |
+| --- | --- |
+| Model | 直接呼叫 OpenAI 或 Anthropic 的 API，模型只是大系統裡的一小塊。這一層還沒有流程要決定（我的理解） |
+| Workflow | 你的程式。流程寫在程式碼裡，模型只負責其中幾步 |
+| Agent | 模型。要用哪個工具、什麼時候停，都由它決定 |
+
+越往右，交給模型決定的事越多。判斷一個系統在線上的哪裡，只看一件事：下一步由誰決定。
 
 ![從 model 到 workflow 到 agent 的一條線，reliability 和 observability 橫跨整條](/images/blog/cs329z-l05-spectrum.svg)
 
@@ -73,7 +82,7 @@ L01 講過 System、Data、Evals 三層。這堂課拿它來定義「engineer」
 
 ![課堂的 framework landscape：model、workflow、agent 三個位置各自對應的工具](/images/blog/cs329z-l05-p16-landscape.png)
 
-兩件事要記住。第一，這條線沒有高低之分，往右只代表交給模型決定的事比較多。第二，工具的位置會重疊，講者明講 DSPy 和 LangGraph 也能做 agent，所以「用了 LangGraph」不等於「做了 agent」。
+兩件事要記住。第一，這條線沒有高低之分，往右不代表比較好。第二，工具的位置會重疊，講者明講 DSPy 和 LangGraph 也能做 agent，所以「用了 LangGraph」不等於「做了 agent」。
 
 ### Observability 和 reliability
 
@@ -126,6 +135,8 @@ class ExtractEvent(dspy.Signature):
 2. 模型回答後，DSPy 把文字解析回 Python 物件並檢查格式。
 3. 解析失敗就換一種 adapter 再試，先 chat 格式，再 JSON，全部失敗才報錯。
 
+第 3 步的「再試」是用 JSON 格式重新問模型一次，所以會多一次呼叫的費用和時間。這點課堂沒講，是我看 DSPy 原始碼確認的。
+
 我在這裡答錯過。我以為把 signature 轉成 prompt 的是另一個 LLM，其實是確定性的程式（錄影 20:03）。這個差別很重要：同一個 signature 每次轉出來的 prompt 都一樣，整個流程唯一有隨機性的地方就是呼叫模型那一下，出錯時才查得到原因。
 
 ### Module：同一份合約換不同做法
@@ -159,7 +170,11 @@ class UpdateCalendarFromEmail(dspy.Module):
         return dspy.Prediction(event=event, status="added to calendar")
 ```
 
-兩次 LLM 呼叫各自填欄位，走哪條路由 Python 的 `if` 決定，所以這是 workflow。換成一行 `dspy.ReAct("request -> summary", tools=tinycal.tools)`，呼叫哪個工具、呼叫幾次都由模型決定，就變成 agent。Signature 沒變，換 module 就換了控制方式和成本。
+兩次 LLM 呼叫各自填欄位，走哪條路由 Python 的 `if` 決定，所以這是 workflow。
+
+要變成 agent，課堂只寫了一行 `dspy.ReAct("request -> summary", tools=tinycal.TOOLS)`。這裡 signature 也換了，變成「給一個要求、回一段摘要」，呼叫哪個工具、呼叫幾次都由模型決定。
+
+Signature 不變、只換 module 的例子在上面那張表：`ExtractEvent` 交給 `dspy.Predict` 是直接回答，交給 `dspy.ChainOfThought` 就多一段推理。我寫的 signature 一個字都不用改，DSPy 會自己在輸出最前面加一個 `reasoning` 欄位。
 
 ### Optimizer：用資料和 metric 改 prompt
 
@@ -175,10 +190,19 @@ class UpdateCalendarFromEmail(dspy.Module):
 
 被改掉的只有 instruction。原本的 docstring 只有一句話，GEPA 把它改寫成一段詳細的說明，模型的權重沒有動（錄影 32:02）。
 
+課堂只示範了怎麼呼叫。我對照 GEPA 的論文，它一輪做的事大致是：
+
+1. 用目前的 instruction 讓小模型跑幾封 train 的信。
+2. Metric 打分數，並附上一段文字說明。課堂的範例答對時寫 All fields correct，答錯時寫哪一欄錯。
+3. 負責反思的強模型讀目前的 instruction，加上這幾封信的輸入、模型的輸出、分數和文字說明，寫出新版的 instruction。
+4. 新版在同一批信上的分數有進步，就加入候選名單，並在另一份資料上打分數。下一輪不是固定從最高分的版本改，而是從「至少在某一題拿過最高分」的候選裡抽一個來改，這樣不容易卡在單一種寫法上。
+
+所以 metric 最好回傳文字。只回傳分數也能跑，但反思的模型拿到的說明只剩「這次得幾分」，看不出錯在哪一欄。
+
 課堂上的幾個問答值得記下來：
 
-- 大約要花上百萬個 token，但只跑一次。
-- 一樣會 overfit，所以要切 train、dev、test。100% 是 test 上的分數，GEPA 只看過 train。
+- 大約要花上百萬個 token，但只在最佳化時花一次，之後每次呼叫用的是改好的 prompt。
+- 一樣會 overfit，所以要切 train、dev、test。課堂的小範例只切了 train 和 test：100% 是 test 上的分數，GEPA 只看過 train。多切一份 dev（GEPA 叫 valset）是給最佳化過程用的：每個候選 prompt 都在上面打分數，用來決定下一輪改哪一個，最後也用它挑出要回傳的那一個。沒給 valset 的話，GEPA 會拿 train 來做這件事，DSPy 會警告這樣容易對 train overfit。Test 留到最後只用一次。
 - 兩年前有人用他的 optimizer 優化數學題，產生的 prompt 是「你是星艦艦長」，分數真的變高。
 
 最後那個例子的教訓是（錄影 35:18）：metric 可以被鑽漏洞的話，optimizer 就會找到一個符合 metric、卻不是你要的 prompt。
@@ -225,9 +249,9 @@ builder.add_conditional_edges("extract", route)
 
 ![LangGraph 的 workflow 圖和 agent 圖](/images/blog/cs329z-l05-langgraph.svg)
 
-兩張圖的 route 都是普通的 Python。上面那個的條件是程式訂的，三個欄位都有值才繼續。下面那個只是轉達 LLM 的決定，回覆裡有 tool call 就去執行，沒有就結束。所以判斷 workflow 還是 agent，不是看有沒有 if/else，而是看 if 的條件是誰決定的。
+兩張圖的 route 都是普通的 Python。上面那個的條件是程式訂的，三個欄位都有值才繼續。下面那個只是轉達 LLM 的決定，回覆裡有 tool call 就去執行，沒有就結束。兩邊都有 if/else，所以判斷 workflow 還是 agent 要看 if 的條件是誰決定的。
 
-課堂上有學生問為什麼要把流程寫成圖，講者給了四個理由（錄影 46:33）：可以單獨重試某個 node、比較好觀察、用 state machine 思考問題比較清楚、每個 node 可以放在不同機器上跑。
+課堂上有學生問為什麼要把流程寫成圖，講者給了四個理由（錄影 46:33）：可以單獨重試某個 node、比較好觀察、用 state machine 思考問題比較清楚、每個 node 可以放在不同機器上跑。最後一點我另外查了：開源的 LangGraph 在呼叫 `invoke` 的那個程式裡跑完整張圖，node 不會自動分到不同機器。要分散，得用 LangSmith 的 Agent Server 部署，或用 `RemoteGraph` 把另一台機器上的圖接進來當一個 node。
 
 Conditional edge 有一個容易誤會的地方：它只擋得住你事先寫進條件的那幾種錯。信上寫 11:00，模型抽成 10:00，欄位有值，route 就放行了。這種看起來合理的錯，要靠另一個來源交叉比對，或用有標準答案的資料去量整體錯多少。
 
@@ -262,22 +286,24 @@ graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id �
 
 ## 開源 harness：同一個模型不同的外殼
 
-這段回到 L01 那張 agent 的圖。Harness 是包在模型外面、讓 agent 迴圈跑得起來的軟體。講者說做 harness 有很多設計選擇，好的 harness 要在成功率、成本、延遲、使用者控制之間找到平衡，而平衡點看用途（投影片第 81 頁）。
+這段從 L01 那張 agent 的圖開始（投影片第 80 頁）。Harness 是包在模型外面、讓 agent 迴圈跑得起來的軟體。講者說做 harness 要在工具、記憶、context 管理和執行方式上做選擇，好的 harness 要在成功率、成本、延遲、使用者控制之間找到平衡，而平衡點看用途（投影片第 81 頁）。
 
 ### 四個 harness 的設計選擇
 
-| 維度 | Mini SWE-agent | OpenHands | Pi | OpenClaw |
-| --- | --- | --- | --- | --- |
-| 工具 | 只有 bash | 投影片沒提 | read、write、edit、bash 四個，system prompt 不到 1,000 token | 投影片沒提 |
-| 歷史 | 一條直線，每一步接在後面 | 每一步存成一個 JSON 事件，送模型前重組 | 樹狀，可以回到舊訊息分岔 | 用 Markdown 檔當身分和記憶 |
-| 執行 | 每個指令獨立執行，不保留 shell 狀態 | 持續的終端機，`cd` 和環境變數會延續 | 用啟動者的權限，沒有權限系統 | 一個長期執行的程式管所有聊天頻道 |
-| 停止或喚醒 | 投影片沒提 | 同一個動作和結果重複 4 次就停 | 沒有 plan mode，也沒有 sub-agent | 每 30 分鐘醒來一次，凌晨 3 點整理記憶 |
+投影片第 82 到 85 頁一個 harness 一頁，各列幾個它最有代表性的選擇：
 
-每個選擇都是取捨。舉執行方式為例：agent 先下 `cd research`，再下 `python backtest.py`。在 Mini SWE-agent 裡，第二個指令會在原本的資料夾執行，因為每個指令都是新的 shell。講者說這樣設計是為了評測時不用處理累積的狀態（錄影 57:50）。OpenHands 的終端機一直開著，多步驟的工作很自然，代價是狀態會累積，出錯比較難追。
+| Harness | 投影片列的設計選擇 |
+| --- | --- |
+| Mini SWE-agent | 工具只有 bash。歷史是一條直線，每一步接在後面。每個指令獨立執行，不保留 shell 狀態 |
+| OpenHands | 每一步存成一個 JSON 事件，送模型前重組。終端機一直開著，`cd` 和環境變數會延續。同一個動作和結果重複 4 次就自己停下來 |
+| Pi | 只有 read、write、edit、bash 四個工具，system prompt 不到 1,000 token。沒有權限系統，用啟動者的權限執行。歷史是樹狀，可以回到舊訊息分岔。沒有 plan mode，也沒有 sub-agent |
+| OpenClaw | 一個長期執行的程式管所有聊天頻道。用 Markdown 檔當身分和記憶。每 30 分鐘醒來一次，凌晨 3 點整理當天的記憶 |
+
+每頁列的項目不一樣，沒辦法一格一格對著比。能直接比的是指令怎麼執行：agent 先下 `cd research`，再下 `python backtest.py`。在 Mini SWE-agent 裡，第二個指令會在原本的資料夾執行，因為每個指令都是新的 shell。講者說這樣設計是為了評測時不用處理累積的狀態（錄影 57:50）。OpenHands 的終端機一直開著，多步驟的工作很自然，代價是狀態會累積，出錯比較難追。
 
 ### Harness 會改變結果
 
-講者放了一張 Terminal-Bench 2 的圖（投影片第 86 頁），同一個模型放進三種 harness：
+講者放了一張 Terminal-Bench 2 的圖（投影片第 86 頁），出自 Arena 的〈HarnessTax〉研究，同一個模型放進三種 harness：
 
 ![Terminal-Bench 2 上，同一個模型在 Pi、Codex、Claude Code 三種 harness 裡的成本和成功率](/images/blog/cs329z-l05-p86-harness.png)
 
@@ -289,6 +315,8 @@ graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id �
 
 同一個模型換 harness 結果就不一樣，而且沒有一個 harness 永遠最好。講者的結論很短：這些是要檢查和最佳化的東西。
 
+看這張表要小心一點：成功率只差幾個百分點，成本的差距比較明顯，Fable 5 最貴的比最便宜的多了將近六成。這份研究的題數和限制，我寫在後面的[追問](#harness-的數據-我多讀了原始研究)裡。
+
 ### Meta-Harness
 
 最後是一篇研究（投影片第 87、88 頁）：讓 LLM 提出 harness 的程式碼，在任務上跑、打分數，把程式碼、執行紀錄和分數存起來，再讓 LLM 讀這些紀錄提出下一版。論文顯示這樣演化出來的 harness 在 Terminal-Bench 2 上越來越好。
@@ -299,7 +327,7 @@ graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id �
 
 ### 為什麼需要它
 
-講者的理由是：模型能完成的任務越來越長，agent 跑越久，跑它的機器出問題的機會就越大（投影片第 92、93 頁）。他提醒那張 METR 的圖，縱軸是人類完成任務要花的時間，不是模型花的時間。
+講者先放了 METR 的圖（投影片第 92 頁）：模型有五成機率做得完的軟體任務越來越長，METR 的論文估計大約每七個月翻一倍。他提醒圖上的長度是人類做完那個任務要花的時間，不是模型花的時間。不過 agent 確實會跑很久，所以底下的基礎設施要可靠（投影片第 93 頁）。我的理解是，跑越久，中途機器出問題的機會就越大。
 
 Temporal 把程式拆成兩種東西：
 
@@ -307,8 +335,8 @@ Temporal 把程式拆成兩種東西：
 | --- | --- | --- |
 | 是什麼 | 決定步驟順序的程式 | 實際做事的一步 |
 | 例子 | 先抽取，有活動才選 emoji，再寫入 | 呼叫 LLM、呼叫 API、寫資料庫 |
-| 會不會失敗 | 不會，它只做判斷 | 會，失敗就照規則重試 |
-| 規則 | 必須確定性 | 可以做任何事 |
+| 會不會失敗 | 不碰外部，所以沒有網路斷線這類失敗；程式寫錯一樣會出錯 | 會，失敗就照規則重試 |
+| 規則 | 必須是確定性的：重跑幾次都做出一樣的決定 | 可以做任何事 |
 
 另外有 worker 負責執行程式，server 保管工作佇列和每一步的執行紀錄。重點是進度記在 server 上，不在 worker 的記憶體裡。
 
@@ -322,6 +350,8 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 我在這裡漏掉一個。題目問哪些要放進 activity，我選了呼叫 LLM 和寫行事曆，漏了 `random.choice()`。第一次跑選到一個 emoji 並寫進行事曆，worker 掛了，重跑時 random 選到另一個，workflow 以為的和紀錄裡的就對不上。判斷方法是：同樣的輸入跑兩次，會不會得到不同的結果？會就放進 activity。亂數、現在時間都是。
 
+我後來查文件，Temporal 的 Python SDK 還有另一條路：`workflow.random()` 和 `workflow.now()` 重跑時會給出跟上次一樣的值，可以直接寫在 workflow 裡。不能直接用的是 Python 內建的 `random` 和 `datetime.now()`。
+
 對照一下 LangGraph：它接回來時重跑的是被中斷的那一個 node，Temporal 重跑的是整個 workflow 再讀紀錄。兩邊的結論一樣，有副作用的事要放在獨立的單位裡，做完就被記錄。
 
 ### 兩個 demo
@@ -334,17 +364,19 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 自動重試只對沒有副作用的 activity 是安全的。想像寫入行事曆的 activity 發生這件事：活動已經寫進去了，但回應卡在網路上超過一分鐘。Temporal 只在 activity 成功回傳時才記成完成，所以它判定逾時，再執行一次，行事曆上就有兩筆。
 
-我第一個想法是把它拆成獨立的函式，但它本來就是獨立的 activity 了。問題在於 Temporal 真的不知道第一次有沒有成功。解法是讓這個動作可以安全地重做：寫入時附上一個唯一的 key，對方看到同一個 key 就不重複建立。這個 key 要用 workflow 的 ID 或 email 的 ID，不能在 activity 裡隨機產生，因為重試時整個 activity 會重跑，又會產生一個新的。
+我第一個想法是把它拆成獨立的函式，但它本來就是獨立的 activity 了。問題在於 Temporal 真的不知道第一次有沒有成功。解法是讓這個動作可以安全地重做，工程上叫冪等（idempotent）：寫入時附上一個唯一的 key（idempotency key），對方看到同一個 key 就不重複建立。
+
+這個 key 只有一個條件：同一個 activity 重試幾次都要一樣。Temporal 的文件建議用 workflow run ID 加上 activity ID，這兩個在 activity 裡就讀得到；也可以用 email 的 ID 這種本來就唯一的值。不能在 activity 裡隨機產生，因為重試時整個 activity 會重跑，又會產生一個新的。前提是對方的 API 認得這種 key。不認得的話，就要自己在寫入前先查有沒有同一筆。
 
 這是我另外查 Temporal 文件補的，課堂的小範例沒有處理這件事。
 
-### Telemetry
+## Telemetry：看得到發生了什麼
 
-最後講者很快秀了三個工具的截圖（投影片第 119 到 121 頁）：MLflow 看一次模型呼叫的輸入輸出，LangSmith 看 token、延遲和評估分數，Langfuse 看長期的可靠度和成本。他說它們做的事大同小異，讓你看得到系統底下實際發生什麼。
+講完 Temporal，講者很快秀了三個工具的截圖（投影片第 119 到 121 頁）：MLflow 看一次模型呼叫的輸入輸出，LangSmith 看 token、延遲和評估分數，Langfuse 看一段時間內的延遲、成本、用量和評分趨勢。他說它們做的事大同小異，讓你看得到系統底下實際發生什麼。
 
-要注意它的界線。Trace 能告訴你那天送出的 prompt 是什麼、模型回了什麼、延遲和錯誤有沒有異常，但它不知道哪個答案才是對的。準確率要靠有標準答案的資料加上 metric。Trace 告訴你發生了什麼，評估才能告訴你好不好。
+要注意它的界線。Trace 能告訴你那天送出的 prompt 是什麼、模型回了什麼、延遲和錯誤有沒有異常，但它不知道哪個答案才是對的。準確率要靠有標準答案的資料加上 metric。
 
-講者對這一段的總結是（投影片第 122 頁）：設定好 eval、監控、durable execution，這些就是 build agent 和 engineer agent 的差別。
+講者對 Temporal 和 telemetry 這一整段的總結是（投影片第 122 頁）：設定好 eval、監控、durable execution，這些就是 build agent 和 engineer agent 的差別。
 
 ## Best practices
 
@@ -354,7 +386,7 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 **讓失敗看得到、救得回來。** Trace 每一次模型呼叫、工具呼叫、state 變化和錯誤，設定 timeout、重試上限和執行預算，把工具的錯誤丟回給 agent 讓它再試一次。他另外介紹了一篇研究 Shepherd，用一個監督 agent 觀察主要的 agent，有問題時讓它重試或分岔重來。
 
-**做你自己的 eval。** 這是他最強調的一點（錄影 1:11:20）：設計決定最好的依據就是評估，沒有好的 eval 就是在黑暗中射擊，專題的第一件事就該把 eval 建好。投影片第 128 頁還有一句：除非你在做通用的 coding agent，否則標準的 coding benchmark 不是你該拿來衡量的東西。
+**做你自己的 eval。** 這是他最強調的一點（錄影 1:11:20）：設計決定最好的依據就是評估，沒有好的 eval 就只能摸黑亂試，專題的第一件事就該把 eval 建好。投影片第 128 頁還有一句：除非你在做通用的 coding agent，否則標準的 coding benchmark 不是你該拿來衡量的東西。
 
 **知道框架的限制。** 抽象讓你離底層越來越遠；系統複雜時很難找出錯在哪，所以一定要看 trace；依賴外部套件，五年後它還有人維護嗎。這張投影片引用的是 Hamel Husain 那篇〈Show me the prompt〉。
 
@@ -391,7 +423,7 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 它們沒有公開說明，下面是我的推論：
 
 1. Agent 迴圈本身很簡單，Mini SWE-agent 大約一百行。難的是工具、context 管理和停止條件，而這些 LangGraph 本來就不管。
-2. Harness 就是它們的產品。Arena 的研究顯示換 harness 成本可以差兩倍以上，這種東西不會交給第三方套件。
+2. Harness 就是它們的產品。課堂那份 Arena 的研究顯示換 harness 成本可以差兩倍以上，這種東西不會交給第三方套件。
 3. 需求不同。它們要的是即時互動和低延遲，不太需要停好幾天的存檔和審核。
 
 反過來，agent 只是流程的一部分、需要存檔和人工審核的公司才適合用。LangChain 的案例頁列了 Replit、Klarna、Uber、Elastic，Box 則在自己的技術部落格說明它的 agent 用 LangGraph 當執行引擎。前面那些是廠商的宣傳頁，成效數字要打折看。
@@ -410,19 +442,28 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 ### Harness 的數據，我多讀了原始研究
 
-課堂那張圖來自 Arena 的〈HarnessTax〉。原文的範圍比較大，7 個模型乘上 3 個 harness，在 SWE-bench Lite 和 Terminal-Bench 2 各抽 30 題。在 SWE-bench Lite 上，Claude Fable 5 的成功率是 97.8%、96.7%、96.7%，每次成本是 $1.33、$0.89、$0.67。作者的解讀是 harness 主要改變成本，對錯差得不多。他們自己列的限制是只有兩個 benchmark，而且模型可能在訓練時看過題目。
+課堂那張圖來自 Arena 的〈HarnessTax〉。原文的範圍比較大，7 個模型乘上 3 個 harness，在 SWE-bench Lite 和 Terminal-Bench 2 各抽 30 題，每題跑 3 次。Claude Fable 5 在 SWE-bench Lite 上的結果：
+
+| | Claude Code | Codex | Pi |
+| --- | --- | --- | --- |
+| 成功率 | 97.8% | 96.7% | 96.7% |
+| 每次成本 | $1.33 | $0.89 | $0.67 |
+
+作者的解讀是 harness 主要改變成本，對錯差得不多。每一格只有 90 次執行，差 1.1 個百分點就是多對一次，所以課堂那張圖上幾個百分點的高低不能看得太認真。他們自己列的限制是只有兩個 benchmark，而且模型可能在訓練時看過題目。
 
 但這是 coding 任務上的結論。我原本想問「每天處理一萬則新聞該選哪個 harness」，後來發現問題本身就錯了：分類新聞的步驟是固定的，一次 LLM 呼叫加上程式檢查就夠，根本不需要 harness。
 
 ### 權限要做成牆
 
-Pi 沒有權限系統，agent 用啟動者的權限執行。如果那台機器的環境變數裡有正式資料庫的帳密，agent 就拿得到。我被問到怎麼處理時選了「每個指令都問我一次」，理由是保有彈性。比較好的答案是啟動時就把帳密清掉：
+Pi 沒有權限系統，agent 用啟動者的權限執行。如果那台機器的環境變數裡有正式資料庫的帳密，agent 就拿得到。我被問到怎麼處理時選了「每個指令都問我一次」，理由是保有彈性。比較好的答案是讓它從一開始就拿不到帳密：
 
 | 做法 | 依賴什麼 | 什麼時候失效 |
 | --- | --- | --- |
 | 在 prompt 寫不准 | 模型聽話 | 模型犯錯或被 prompt injection 說服 |
 | 每個指令都問人 | 人每次都專心 | 核准到第 50 次就不看了 |
-| 一開始就不給它帳密 | 什麼都不依賴 | 幾乎不會 |
+| 讓它拿不到帳密 | 隔離有設好 | 設定有漏，例如磁碟上還留著 `.env` |
+
+第三種要做完整。Agent 有 bash，只清掉環境變數不夠，它還是讀得到磁碟上的 `.env`、`~/.aws/credentials` 和 SSH 金鑰。所以要把它放進容器，或另開一個權限最小的帳號來跑，裡面不放正式環境的帳密，網路也連不到正式資料庫。
 
 三個都該做，但牆一定要有。這跟 L04 的結論一樣，權限要放在執行層。
 
