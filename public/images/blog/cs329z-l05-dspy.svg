@@ -33,7 +33,7 @@
 <path class="ln" d="M469,100 L476,100" marker-end="url(#a)"/>
 <path class="ln" d="M614,100 L631,100" marker-end="url(#a)"/>
 <path class="ln ds" d="M545,132 L545,160 L255,160 L255,134" marker-end="url(#a)"/>
-<text class="m" x="400" y="178" text-anchor="middle" font-size="12">格式不對：換一種 adapter 再試（chat → JSON），都不行才報錯</text>
+<text class="m" x="400" y="178" text-anchor="middle" font-size="12">格式不對：改用 JSON 格式再問模型一次（多一次呼叫），還是不行才報錯</text>
 <text class="t" x="400" y="206" text-anchor="middle" font-size="12">Module 決定這一段怎麼跑：Predict 直接答、ChainOfThought 先推理、ReAct 自己選工具</text>
 <rect class="pan" x="20" y="228" width="760" height="152" rx="10"/>
 <text class="t" x="40" y="256" text-anchor="start" font-size="14" font-weight="700">最佳化時：只跑一次</text>

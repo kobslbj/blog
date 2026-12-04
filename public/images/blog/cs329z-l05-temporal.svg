@@ -46,5 +46,5 @@
 <path class="ln" d="M435,345 L495,345" marker-end="url(#a)"/>
 <path class="ln ds" d="M130,232 L130,315" marker-end="url(#a)"/>
 <path class="ln ds" d="M350,232 L350,315" marker-end="url(#a)"/>
-<text class="m" x="400" y="408" text-anchor="middle" font-size="12">所以 workflow 的程式碼必須每次做出一樣的決定；LLM、亂數、現在時間都要放進 activity</text>
+<text class="m" x="400" y="408" text-anchor="middle" font-size="12">所以 workflow 必須每次做出一樣的決定：LLM 和外部呼叫放進 activity，亂數和時間用 Temporal 提供的版本</text>
 </svg>
