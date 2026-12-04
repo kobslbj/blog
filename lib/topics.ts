@@ -29,6 +29,13 @@ export const topics: Topic[] = [
 		series: "OSTEP 筆記",
 	},
 	{
+		slug: "quant",
+		label: "量化交易",
+		description:
+			"讀 Ernest Chan《Quantitative Trading》的筆記，照章節順序排列。",
+		series: "Quantitative Trading 筆記",
+	},
+	{
 		slug: "frontend",
 		label: "Frontend",
 		description: "前端基礎觀念的整理。",
