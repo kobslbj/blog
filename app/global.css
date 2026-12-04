@@ -354,3 +354,18 @@ table {
 .prose details[open] summary {
 	@apply mb-1;
 }
+
+/* Highlighter, in the style of Medium: a flat pale-green fill behind the whole line of text. */
+.prose mark {
+	color: inherit;
+	background-color: #d3f2d3;
+	padding: 0.15em 0;
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
+}
+
+@media (prefers-color-scheme: dark) {
+	.prose mark {
+		background-color: rgb(46 125 70 / 0.5);
+	}
+}
