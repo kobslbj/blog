@@ -7,6 +7,7 @@ import {
 	formatDate,
 	getBlogPost,
 	getBlogPosts,
+	getPinnedPosts,
 	getPostsByTopic,
 } from "lib/content";
 import { siteConfig } from "lib/site";
@@ -74,6 +75,9 @@ export default async function BlogPost({ params }: Props) {
 	const parts = topic?.series
 		? getPostsByTopic(topic.slug, { includeDrafts })
 		: [];
+	const guide = topic?.series
+		? getPinnedPosts(topic.slug, { includeDrafts })[0]
+		: undefined;
 	const partIndex = parts.findIndex((part) => part.slug === post.slug);
 	const previous = parts[partIndex - 1];
 	const next = parts[partIndex + 1];
@@ -113,8 +117,10 @@ export default async function BlogPost({ params }: Props) {
 							>
 								{topic.label}
 							</Link>
-							{parts.length > 1 &&
-								` · 第 ${partIndex + 1} 篇，共 ${parts.length} 篇`}
+							{post.metadata.pinned
+								? " · 導讀"
+								: parts.length > 1 &&
+									` · 第 ${partIndex + 1} 篇，共 ${parts.length} 篇`}
 						</p>
 					)}
 					<h1 className="title text-[2rem] font-bold leading-[1.2] tracking-tight text-neutral-900 sm:text-[2.5rem] dark:text-neutral-50">
@@ -190,6 +196,19 @@ export default async function BlogPost({ params }: Props) {
 					<p className="mt-1 font-semibold text-neutral-900 dark:text-neutral-100">
 						{topic.series}
 					</p>
+					{guide && guide.slug !== post.slug && (
+						<p className="mt-4 flex gap-3.5">
+							<span className="pt-0.5 text-sm text-neutral-400 dark:text-neutral-600">
+								導讀
+							</span>
+							<Link
+								href={`/blog/${guide.slug}`}
+								className="text-neutral-500 transition-colors hover:text-neutral-900 hover:underline hover:underline-offset-4 dark:hover:text-neutral-100"
+							>
+								{guide.metadata.title}
+							</Link>
+						</p>
+					)}
 					<ol className="mt-4 space-y-2">
 						{parts.map((part, index) => (
 							<li key={part.slug} className="flex gap-3.5">

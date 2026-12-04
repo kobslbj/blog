@@ -9,6 +9,8 @@ export type PostMetadata = {
 	image?: string;
 	topic?: string;
 	draft?: boolean;
+	// Shown as a featured card above its topic's list, and left out of the series numbering.
+	pinned?: boolean;
 };
 
 export type Post = {
@@ -30,7 +32,6 @@ export type Book = {
 export const CONTENT_DIR = path.join(process.cwd(), "content");
 export const BLOG_DIR = path.join(CONTENT_DIR, "blog");
 export const BOOKS_DIR = path.join(CONTENT_DIR, "books");
-export const TOPICS_DIR = path.join(CONTENT_DIR, "topics");
 
 // Only letters, numbers and dashes (unicode-aware so Chinese slugs work).
 export const SLUG_PATTERN = /^[\p{L}\p{N}-]+$/u;
@@ -116,6 +117,7 @@ function toPostMetadata(raw: Record<string, FrontmatterValue>): PostMetadata {
 		image: raw.image ? String(raw.image) : undefined,
 		topic: raw.topic ? String(raw.topic) : undefined,
 		draft: raw.draft === true,
+		pinned: raw.pinned === true,
 	};
 }
 
@@ -163,13 +165,13 @@ export function getBlogPosts(
 		.sort(byNewest);
 }
 
-/** Posts in a topic. Series topics read oldest first; the rest newest first. */
+/** Posts in a topic, without pinned ones. Series topics read oldest first; the rest newest first. */
 export function getPostsByTopic(
 	topicSlug: string,
 	options: { includeDrafts?: boolean } = {},
 ): Post[] {
 	const posts = getBlogPosts(options).filter(
-		(post) => post.metadata.topic === topicSlug,
+		(post) => post.metadata.topic === topicSlug && !post.metadata.pinned,
 	);
 	if (!getTopic(topicSlug)?.series) return posts;
 	return posts.sort((a, b) => -byNewest(a, b) || a.slug.localeCompare(b.slug));
@@ -199,6 +201,7 @@ export function writePost(
 		image: metadata.image,
 		topic: metadata.topic,
 		draft: metadata.draft ? true : undefined,
+		pinned: metadata.pinned ? true : undefined,
 	});
 	fs.writeFileSync(filePath, `${frontmatter}\n${content.trim()}\n`, "utf-8");
 }
@@ -236,9 +239,12 @@ export function getBooks(): Book[] {
 
 export { countWords, formatDate, slugify } from "./text";
 
-/** Optional reading guide for a topic, shown above its post list: content/topics/<slug>.mdx. */
-export function getTopicGuide(topicSlug: string): string | undefined {
-	const filePath = path.join(TOPICS_DIR, `${topicSlug}.mdx`);
-	if (!fs.existsSync(filePath)) return undefined;
-	return fs.readFileSync(filePath, "utf-8");
+/** A topic's pinned posts (reading guides), newest first. */
+export function getPinnedPosts(
+	topicSlug: string,
+	options: { includeDrafts?: boolean } = {},
+): Post[] {
+	return getBlogPosts(options).filter(
+		(post) => post.metadata.topic === topicSlug && post.metadata.pinned,
+	);
 }

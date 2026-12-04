@@ -82,6 +82,7 @@ export async function savePost(
 				? existing.metadata.topic
 				: input.topic || undefined,
 		draft: existing.metadata.draft,
+		pinned: existing.metadata.pinned,
 	};
 	writePost(slug, metadata, input.content);
 	revalidatePath("/write");
@@ -125,6 +126,7 @@ export async function setPublished(
 					? existing.metadata.topic
 					: input.topic || undefined,
 			draft: !published,
+			pinned: existing.metadata.pinned,
 		},
 		input.content,
 	);
