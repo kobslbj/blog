@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+.bg{fill:#ffffff}.pan{fill:#f5f5f5}.box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+.boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}.boxw{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.boxg{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}.boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+.t{fill:#171717}.m{fill:#525252}.ln{stroke:#525252;stroke-width:1.8;fill:none}.ds{stroke-dasharray:6 5}.ah{fill:#525252}
+@media (prefers-color-scheme: dark){
+.bg{fill:#0a0a0a}.pan{fill:#171717}.box{fill:#0a0a0a;stroke:#525252}
+.boxa{fill:#172554;stroke:#60a5fa}.boxw{fill:#451a03;stroke:#f59e0b}
+.boxg{fill:#052e16;stroke:#4ade80}.boxr{fill:#450a0a;stroke:#f87171}
+.t{fill:#f5f5f5}.m{fill:#a3a3a3}.ln{stroke:#d4d4d4}.ah{fill:#d4d4d4}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="800" height="440" rx="12"/>
+<rect class="pan" x="20" y="20" width="760" height="200" rx="10"/>
+<text class="t" x="40" y="48" text-anchor="start" font-size="14" font-weight="700">Workflow：route 的條件是程式訂的</text>
+<rect class="box" x="30.0" y="100.0" width="80" height="40" rx="20"/>
+<text class="t" x="70" y="125" text-anchor="middle" font-size="14" font-weight="700">START</text>
+<rect class="boxa" x="135.0" y="96.0" width="110" height="48" rx="8"/>
+<text class="t" x="190" y="116" text-anchor="middle" font-size="14" font-weight="700">extract</text>
+<text class="m" x="190" y="135" text-anchor="middle" font-size="12">LLM 抽取</text>
+<polygon class="boxw" points="310,90 340,120 310,150 280,120"/>
+<text class="t" x="310" y="125" text-anchor="middle" font-size="13" font-weight="700">route</text>
+<rect class="boxa" x="380.0" y="96.0" width="120" height="48" rx="8"/>
+<text class="t" x="440" y="116" text-anchor="middle" font-size="14" font-weight="700">pick_emoji</text>
+<text class="m" x="440" y="135" text-anchor="middle" font-size="12">LLM</text>
+<rect class="boxg" x="525.0" y="96.0" width="150" height="48" rx="8"/>
+<text class="t" x="600" y="116" text-anchor="middle" font-size="14" font-weight="700">add_to_calendar</text>
+<text class="m" x="600" y="135" text-anchor="middle" font-size="12">工具，有副作用</text>
+<rect class="box" x="695.0" y="100.0" width="70" height="40" rx="20"/>
+<text class="t" x="730" y="125" text-anchor="middle" font-size="14" font-weight="700">END</text>
+<path class="ln" d="M110,120 L135,120" marker-end="url(#a)"/>
+<path class="ln" d="M245,120 L280,120" marker-end="url(#a)"/>
+<path class="ln ds" d="M340,120 L380,120" marker-end="url(#a)"/>
+<path class="ln" d="M500,120 L525,120" marker-end="url(#a)"/>
+<path class="ln" d="M675,120 L695,120" marker-end="url(#a)"/>
+<path class="ln ds" d="M310,150 L310,190 L730,190 L730,140" marker-end="url(#a)"/>
+<text class="m" x="352" y="82" text-anchor="middle" font-size="11">三欄都有</text>
+<text class="m" x="520" y="184" text-anchor="middle" font-size="11">缺欄位就直接結束</text>
+<text class="m" x="400" y="212" text-anchor="middle" font-size="12">State 像一張工單：每個 node 只填自己那一格，虛線是 conditional edge</text>
+<rect class="pan" x="20" y="240" width="760" height="180" rx="10"/>
+<text class="t" x="40" y="268" text-anchor="start" font-size="14" font-weight="700">Agent：route 只是轉達 LLM 的決定</text>
+<rect class="box" x="80.0" y="315.0" width="80" height="40" rx="20"/>
+<text class="t" x="120" y="340" text-anchor="middle" font-size="14" font-weight="700">START</text>
+<rect class="boxw" x="235.0" y="309.0" width="130" height="52" rx="8"/>
+<text class="t" x="300" y="331" text-anchor="middle" font-size="14" font-weight="700">model</text>
+<text class="m" x="300" y="350" text-anchor="middle" font-size="12">LLM 決定下一步</text>
+<rect class="boxg" x="475.0" y="309.0" width="130" height="52" rx="8"/>
+<text class="t" x="540" y="331" text-anchor="middle" font-size="14" font-weight="700">tools</text>
+<text class="m" x="540" y="350" text-anchor="middle" font-size="12">執行工具</text>
+<rect class="box" x="265.0" y="385.0" width="70" height="30" rx="15"/>
+<text class="t" x="300" y="405" text-anchor="middle" font-size="14" font-weight="700">END</text>
+<path class="ln" d="M160,335 L235,335" marker-end="url(#a)"/>
+<path class="ln ds" d="M365,325 L475,325" marker-end="url(#a)"/>
+<path class="ln" d="M475,347 L365,347" marker-end="url(#a)"/>
+<path class="ln ds" d="M300,361 L300,385" marker-end="url(#a)"/>
+<text class="m" x="420" y="313" text-anchor="middle" font-size="11">回覆裡有 tool_calls</text>
+<text class="m" x="420" y="367" text-anchor="middle" font-size="11">結果放回 messages</text>
+<text class="m" x="390" y="405" text-anchor="middle" font-size="11">沒有 tool_calls</text>
+<text class="t" x="700" y="300" text-anchor="middle" font-size="12">圖有環</text>
+<text class="m" x="700" y="320" text-anchor="middle" font-size="12">所以要設步數上限</text>
+<text class="m" x="700" y="365" text-anchor="middle" font-size="12">messages 要用</text>
+<text class="m" x="700" y="385" text-anchor="middle" font-size="12">累加型 reducer</text>
+</svg>

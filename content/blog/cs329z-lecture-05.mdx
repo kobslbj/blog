@@ -1,0 +1,580 @@
+---
+title: "CS 329Z: Engineering AI Agents - lecture5"
+publishedAt: "2026-12-04"
+topic: "ai-agents"
+summary: "Frameworks & Orchestration"
+image: "/images/blog/cs329z-l05-cover.png"
+---
+
+課堂錄影：[DSPy vs. LangGraph: AI Agent Frameworks Explained | Stanford CS329Z Lecture 5](https://www.youtube.com/watch?v=q0Q-Hy8TTps)
+
+這堂講 framework：DSPy、LangGraph、agent harness、Temporal。重點不是學哪一個，而是弄清楚每一個替你做了什麼。
+
+> 這系列是我和 AI 一起學習的紀錄：先自己回答、再跑實驗驗證。Use AI to learn how to learn.
+
+**目錄**
+
+1. [這堂課的中心思想](#這堂課的中心思想)
+2. [Engineer 一個 agent 是什麼意思](#engineer-一個-agent-是什麼意思)
+3. [DSPy：只寫要什麼](#dspy-只寫要什麼)
+4. [LangGraph：把流程畫成圖](#langgraph-把流程畫成圖)
+5. [開源 harness：同一個模型不同的外殼](#開源-harness-同一個模型不同的外殼)
+6. [Temporal：掛了也能接著跑](#temporal-掛了也能接著跑)
+7. [Best practices](#best-practices)
+8. [課堂之外：我追問的六個問題](#課堂之外-我追問的六個問題)
+9. [Takeaway](#takeaway)
+10. [考考自己](#考考自己)
+11. [參考資料](#參考資料)
+
+## 這堂課的中心思想
+
+講者開場問全班誰用過 PyTorch，然後放了兩段程式：左邊是用 NumPy 手寫 backpropagation，一整頁的導數；右邊是 PyTorch，寫完 forward pass 之後只要一行 `loss.backward()`。
+
+他接著說的話是這堂課的主軸（錄影 01:05）：底下的數學還在發生，也還是值得懂，只是不想每次都手寫。Framework 把一部分細節藏起來，這門課其他堂在教你那些細節，這一堂教的是抽象本身。
+
+所以我給這堂課的一句話是：
+
+**Framework 替你做掉一部分工作，但那部分沒有消失。學每一個 framework 都問同一題：它替我決定了什麼？剩下哪些還是我的責任？**
+
+用這句話看，整堂課的每一段都在回答同一個問題：
+
+| 工具 | 它替你做的 | 還是你的責任 |
+| --- | --- | --- |
+| DSPy | 把欄位定義轉成 prompt、解析輸出、照 metric 自動改 prompt | 資料、metric 量什麼、流程怎麼走 |
+| LangGraph | 帶著 state 照圖執行、每一步存檔、暫停和接回來 | 圖怎麼畫、每個 node 做什麼、條件怎麼訂 |
+| Agent harness | 整個 agent 迴圈、工具、context 管理 | 選哪一個、給它多少權限、在自己的任務上量它 |
+| Temporal | 失敗重試、機器掛了從紀錄接著跑、長時間等待 | 流程的程式碼要確定性、副作用要能安全重做 |
+| LangSmith、MLflow、Langfuse | 記錄每一步的輸入、輸出、時間、成本 | 判斷結果好不好 |
+
+下面照課堂的順序走。文中的投影片頁碼指 PDF 頁碼。
+
+## Engineer 一個 agent 是什麼意思
+
+### Build 和 engineer 差在三根柱子
+
+L01 講過 System、Data、Evals 三層。這堂課拿它來定義「engineer」這個字（投影片第 10 到 12 頁）：
+
+| 柱子 | 投影片上的例子 |
+| --- | --- |
+| Data | 訓練資料、rollouts、示範、人的回饋 |
+| System | 一個模型、一個 workflow、一個 agent |
+| Evaluation + Metric | pass rate、exact match、LLM judge、成本與延遲 |
+
+講者的說法是：把系統兜出來就叫 build，他今天也會示範不用任何資料和 eval 就做出 agent。要叫 engineer，三樣都要有。這不是口號，後面 DSPy 的 optimizer 沒有資料和 metric 就完全不能跑。
+
+### 控制流程在誰手上
+
+接著是一條線（投影片第 14 到 16 頁），從「程式決定一切」到「模型決定一切」。判斷一個系統在線上的哪裡，只看一件事：下一步由誰決定。
+
+![從 model 到 workflow 到 agent 的一條線，reliability 和 observability 橫跨整條](/images/blog/cs329z-l05-spectrum.svg)
+
+投影片把這堂課要講的工具都放在這條線上：
+
+![課堂的 framework landscape：model、workflow、agent 三個位置各自對應的工具](/images/blog/cs329z-l05-p16-landscape.png)
+
+兩件事要記住。第一，這條線沒有高低之分，往右只代表交給模型決定的事比較多。第二，工具的位置會重疊，講者明講 DSPy 和 LangGraph 也能做 agent，所以「用了 LangGraph」不等於「做了 agent」。
+
+### Observability 和 reliability
+
+這條線的上方還有兩個橫跨全部的東西。有學生問它們差在哪，講者的回答是（錄影 08:13）：
+
+| | 做什麼 | 工具 |
+| --- | --- | --- |
+| Observability | 把發生的事攤給你看，你自己去修 | LangSmith、MLflow、Langfuse |
+| Reliability | 上面都做，另外自動處理：掛了自己接回來繼續跑 | Temporal |
+
+他也承認這個分類是他硬切的，實際的工具常常兩邊都沾。
+
+講者還放了一張 GitHub 星數和職缺的截圖，說 DSPy 和 LangGraph 會出現在 agent 工程師職缺的必備或加分條件裡。星數只能說明很多人在用，不能說明適合你的系統。
+
+## DSPy：只寫要什麼
+
+DSPy 有三個概念：signature 說要什麼，module 說怎麼做，optimizer 讓它變好。
+
+![DSPy 執行時的流程，以及 optimizer 怎麼改寫 instruction](/images/blog/cs329z-l05-dspy.svg)
+
+### Signature：宣告輸入和輸出
+
+Signature 只宣告輸入和輸出，不寫 prompt。如果你用過 Vercel AI SDK 的 `generateObject` 加 zod schema，它是同一個想法。課堂 demo 一共走了三層（錄影 11:01 起）：
+
+| 寫法 | 例子 | 結果 |
+| --- | --- | --- |
+| 一行字串 | `"message -> response"` | 一個最簡單的聊天 |
+| 只給欄位名 | `"message -> sentiment"` | 回來的是 positive、Negative、negative，大小寫不一致 |
+| 加上型別 | `sentiment: Literal['positive','negative','neutral'], confidence: float` | 格式固定，還多了信心分數 |
+
+欄位多了以後改用 class，docstring 會變成 system prompt，每個欄位可以加說明：
+
+```python
+class ExtractEvent(dspy.Signature):
+    """Extract event details from the email."""
+    email: str = dspy.InputField()
+    event_name: str | None = dspy.OutputField()
+    date: datetime.date | None = dspy.OutputField()
+    start_time: str | None = dspy.OutputField(desc="use a 24-hour clock")
+    duration_minutes: int | None = dspy.OutputField()
+```
+
+有學生問：信裡有兩個日期怎麼辦？講者的回答很直接（錄影 17:07）：模型只知道你寫在 signature 裡的東西。欄位沒寫說明的話，它唯一的線索就是欄位名稱 `date` 和型別。
+
+### Adapter：把 signature 變成 prompt 的是程式
+
+另一個學生問：模型不照格式回怎麼辦？這裡出現一個課堂沒細講的零件叫 adapter（錄影 12:51 到 15:53）：
+
+1. Adapter 把 signature 轉成真正的 prompt，列出輸入欄位、輸出欄位、格式。
+2. 模型回答後，DSPy 把文字解析回 Python 物件並檢查格式。
+3. 解析失敗就換一種 adapter 再試，先 chat 格式，再 JSON，全部失敗才報錯。
+
+我在這裡答錯過。我以為把 signature 轉成 prompt 的是另一個 LLM，其實是確定性的程式（錄影 20:03）。這個差別很重要：同一個 signature 每次轉出來的 prompt 都一樣，整個流程唯一有隨機性的地方就是呼叫模型那一下，出錯時才查得到原因。
+
+### Module：同一份合約換不同做法
+
+同一個 signature 可以交給不同的 module：
+
+| Module | 做法 | 下一步誰決定 |
+| --- | --- | --- |
+| `dspy.Predict` | 直接回答 | 只有一步 |
+| `dspy.ChainOfThought` | 在輸出最前面自動加一個 `reasoning` 欄位 | 只有一步 |
+| 自己寫的 `dspy.Module` | 在 `forward` 裡用 Python 串起好幾個 module | 你的 `if` |
+| `dspy.ReAct` | thought、action、observation 的迴圈，自己選工具 | 模型 |
+| `dspy.RLM` | 長資料當成 REPL 裡的變數，模型寫程式去翻 | 模型 |
+
+`reasoning` 放在最前面是有原因的。模型逐字生成，只看得到前面已經寫出來的字，推理寫在答案後面就只是事後找理由。
+
+自己寫 module 的方式跟 PyTorch 很像。課堂的例子是從 email 抽出活動、選一個 emoji、加進行事曆：
+
+```python
+class UpdateCalendarFromEmail(dspy.Module):
+    def __init__(self):
+        self.extract = dspy.ChainOfThought(ExtractEvent)
+        self.pick_emoji = dspy.ChainOfThought(PickEmoji)
+
+    def forward(self, email):
+        details = self.extract(email=email)
+        if details.event_name is None or details.date is None or details.start_time is None:
+            return dspy.Prediction(event=None, status="no event found")
+        emoji = self.pick_emoji(event_name=details.event_name)
+        event = tinycal.add_event(...)
+        return dspy.Prediction(event=event, status="added to calendar")
+```
+
+兩次 LLM 呼叫各自填欄位，走哪條路由 Python 的 `if` 決定，所以這是 workflow。換成一行 `dspy.ReAct("request -> summary", tools=tinycal.tools)`，呼叫哪個工具、呼叫幾次都由模型決定，就變成 agent。Signature 沒變，換 module 就換了控制方式和成本。
+
+### Optimizer：用資料和 metric 改 prompt
+
+這是講者花最多時間的部分。他想回答的問題是：大模型做得到的事，換成小模型也做得到嗎？
+
+| 步驟 | 內容 |
+| --- | --- |
+| 資料 | 50 封合成的 email，每封都有標準答案，30 封當 train，20 封當 test |
+| Metric | 日期、開始時間、時長三個都對才算 1 分，錯的時候另外回傳文字說明哪裡錯 |
+| 基準 | GPT-5.4 Nano 在 test 上 100%，小模型 Gemma 3 12B 只有 55%（20 封對 11 封） |
+| 最佳化 | `dspy.GEPA`，給它 train set、metric，以及一個較強的模型負責反思 |
+| 結果 | 同一個小模型在同一份 test 上變成 100% |
+
+被改掉的只有 instruction。原本的 docstring 只有一句話，GEPA 把它改寫成一段詳細的說明，模型的權重沒有動（錄影 32:02）。
+
+課堂上的幾個問答值得記下來：
+
+- 大約要花上百萬個 token，但只跑一次。
+- 一樣會 overfit，所以要切 train、dev、test。100% 是 test 上的分數，GEPA 只看過 train。
+- 兩年前有人用他的 optimizer 優化數學題，產生的 prompt 是「你是星艦艦長」，分數真的變高。
+
+最後那個例子的教訓是（錄影 35:18）：metric 可以被鑽漏洞的話，optimizer 就會找到一個符合 metric、卻不是你要的 prompt。
+
+這個 demo 本身就藏著一個漏洞。Metric 不檢查活動名稱，所以模型把「看牙醫」抽成「火星派對」，只要日期、時間、時長都對，照樣拿 1 分。我第一次被問到這題時答 0 分，因為我知道火星派對是錯的，但 metric 不知道，它只知道被寫進去的那三條規則。Optimizer 只看分數，所以它不會去修名字。想讓它管什麼，就得把什麼寫進 metric。
+
+另外兩個限制：test 只有 20 封，100% 不代表所有 email 都會對；這個數字也說不了活動名稱抽得好不好。
+
+## LangGraph：把流程畫成圖
+
+講者自己說他對 LangGraph 沒有 DSPy 熟，這段講得比較快。我把課堂內容和我另外查官方文件的部分分開寫。
+
+### 課堂：state、node、edge
+
+LangGraph 把流程寫成一張有向圖（投影片第 53 到 58 頁）：
+
+| 零件 | 講者的說法 | 我的理解 |
+| --- | --- | --- |
+| State | 整張圖共用的工作區 | 一張在各個座位之間傳遞的工單 |
+| Node | 一個函式，讀 state、把結果寫回去 | 一個座位，只填自己負責的那一格 |
+| Edge | 決定控制流程，有些是有條件的 | 填完之後交給誰 |
+| START、END | 每張圖都要有 | 收件和歸檔 |
+
+課堂把同一個行事曆流程用 LangGraph 再寫一次。Node 只回傳自己改的欄位：
+
+```python
+def extract_node(state: State):
+    return {"details": extract_llm.invoke(state["email"])}
+```
+
+我以為這樣 `graph.invoke()` 只會回傳 `details`，答錯了。它回傳的是整張工單，notebook 的輸出裡 `email` 和 `details` 都在。工單是同一張紙在傳，node 只是在上面填一格。
+
+分岔用 conditional edge，它是一個回傳「下一站名字」的普通函式：
+
+```python
+def route(state) -> Literal["pick_emoji", "__end__"]:
+    d = state["details"]
+    return "pick_emoji" if d.event_name and d.date and d.start else END
+
+builder.add_conditional_edges("extract", route)
+```
+
+課堂做 agent 只用了兩行，`create_agent(langchain_llm, tools=tinycal.TOOLS)`。把兩張圖放在一起看，差別就清楚了：
+
+![LangGraph 的 workflow 圖和 agent 圖](/images/blog/cs329z-l05-langgraph.svg)
+
+兩張圖的 route 都是普通的 Python。上面那個的條件是程式訂的，三個欄位都有值才繼續。下面那個只是轉達 LLM 的決定，回覆裡有 tool call 就去執行，沒有就結束。所以判斷 workflow 還是 agent，不是看有沒有 if/else，而是看 if 的條件是誰決定的。
+
+課堂上有學生問為什麼要把流程寫成圖，講者給了四個理由（錄影 46:33）：可以單獨重試某個 node、比較好觀察、用 state machine 思考問題比較清楚、每個 node 可以放在不同機器上跑。
+
+Conditional edge 有一個容易誤會的地方：它只擋得住你事先寫進條件的那幾種錯。信上寫 11:00，模型抽成 10:00，欄位有值，route 就放行了。這種看起來合理的錯，要靠另一個來源交叉比對，或用有標準答案的資料去量整體錯多少。
+
+### 我另外查的：reducer、存檔和暫停
+
+下面三件事課堂沒講，來自 LangGraph 官方文件，但我覺得是真正會用到的部分。
+
+**Reducer 決定新值怎麼併進 state。** 預設是覆蓋。兩個 node 先後回傳 `["抓到新聞"]` 和 `["分數 0.8"]`，最後只剩後面那個。要累加得自己指定：
+
+```python
+notes: Annotated[list[str], operator.add]
+```
+
+Agent 的對話紀錄如果沒有用累加型的 reducer，跑三輪之後只剩最新一則，使用者的要求和之前的工具結果都不見了。所以內建的 `MessagesState` 預設就是累加。
+
+**圖有環就要有上限。** Agent 圖的 model 和 tools 之間是一個環。文件寫超過步數上限會報錯，目前預設是 10,007 步。那是錯誤不是答案，等到一萬步錢也燒完了，實務上要自己設更低的 `recursion_limit`、預算和 timeout。
+
+**Checkpointer 和 interrupt。** Checkpointer 在每個 node 跑完後把整個 state 存起來，`thread_id` 是存檔的名字，同一個 ID 就接回同一份存檔。`interrupt()` 讓流程停下來等人：
+
+```python
+def approve_node(state):
+    ok = interrupt("要把這筆資料寫入資料庫嗎？")
+    return {"approved": ok}
+
+graph.invoke({...}, config)                  # 跑到 interrupt 就停
+graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id 接回來
+```
+
+文件特別警告一件事：恢復時，暫停的那個 node 會從第一行重新執行。所以寫在 `interrupt()` 前面的通知會送兩次。最乾淨的修法是把有副作用的事拆成獨立的 node，它一跑完就被存檔，之後不會再跑。
+
+順帶一提，`thread_id` 跟作業系統的 thread 沒有關係，名字來自「對話串」。它比較像把 context switch 時存下來的狀態寫到磁碟上，所以關機之後還在。
+
+## 開源 harness：同一個模型不同的外殼
+
+這段回到 L01 那張 agent 的圖。Harness 是包在模型外面、讓 agent 迴圈跑得起來的軟體。講者說做 harness 有很多設計選擇，好的 harness 要在成功率、成本、延遲、使用者控制之間找到平衡，而平衡點看用途（投影片第 81 頁）。
+
+### 四個 harness 的設計選擇
+
+| 維度 | Mini SWE-agent | OpenHands | Pi | OpenClaw |
+| --- | --- | --- | --- | --- |
+| 工具 | 只有 bash | 投影片沒提 | read、write、edit、bash 四個，system prompt 不到 1,000 token | 投影片沒提 |
+| 歷史 | 一條直線，每一步接在後面 | 每一步存成一個 JSON 事件，送模型前重組 | 樹狀，可以回到舊訊息分岔 | 用 Markdown 檔當身分和記憶 |
+| 執行 | 每個指令獨立執行，不保留 shell 狀態 | 持續的終端機，`cd` 和環境變數會延續 | 用啟動者的權限，沒有權限系統 | 一個長期執行的程式管所有聊天頻道 |
+| 停止或喚醒 | 投影片沒提 | 同一個動作和結果重複 4 次就停 | 沒有 plan mode，也沒有 sub-agent | 每 30 分鐘醒來一次，凌晨 3 點整理記憶 |
+
+每個選擇都是取捨。舉執行方式為例：agent 先下 `cd research`，再下 `python backtest.py`。在 Mini SWE-agent 裡，第二個指令會在原本的資料夾執行，因為每個指令都是新的 shell。講者說這樣設計是為了評測時不用處理累積的狀態（錄影 57:50）。OpenHands 的終端機一直開著，多步驟的工作很自然，代價是狀態會累積，出錯比較難追。
+
+### Harness 會改變結果
+
+講者放了一張 Terminal-Bench 2 的圖（投影片第 86 頁），同一個模型放進三種 harness：
+
+![Terminal-Bench 2 上，同一個模型在 Pi、Codex、Claude Code 三種 harness 裡的成本和成功率](/images/blog/cs329z-l05-p86-harness.png)
+
+| 模型 | Pi | Codex | Claude Code |
+| --- | --- | --- | --- |
+| Claude Fable 5 成功率 | 71.1% | 72.2% | 75.6% |
+| Claude Fable 5 每次成本 | $1.08 | $0.98 | $1.55 |
+| Claude Opus 4.8 成功率 | 72.2% | 72.2% | 68.9% |
+
+同一個模型換 harness 結果就不一樣，而且沒有一個 harness 永遠最好。講者的結論很短：這些是要檢查和最佳化的東西。
+
+### Meta-Harness
+
+最後是一篇研究（投影片第 87、88 頁）：讓 LLM 提出 harness 的程式碼，在任務上跑、打分數，把程式碼、執行紀錄和分數存起來，再讓 LLM 讀這些紀錄提出下一版。論文顯示這樣演化出來的 harness 在 Terminal-Bench 2 上越來越好。
+
+講者自己補了一個保留（錄影 1:00:38）：拿它跟 Claude Code 比不太公平，因為它是看著 Terminal-Bench 的題目去最佳化的，Claude Code 是要什麼都能做。這就是前面 optimizer 那段講的 overfitting，只是對象從 prompt 換成整個 harness。
+
+## Temporal：掛了也能接著跑
+
+### 為什麼需要它
+
+講者的理由是：模型能完成的任務越來越長，agent 跑越久，跑它的機器出問題的機會就越大（投影片第 92、93 頁）。他提醒那張 METR 的圖，縱軸是人類完成任務要花的時間，不是模型花的時間。
+
+Temporal 把程式拆成兩種東西：
+
+| | Workflow | Activity |
+| --- | --- | --- |
+| 是什麼 | 決定步驟順序的程式 | 實際做事的一步 |
+| 例子 | 先抽取，有活動才選 emoji，再寫入 | 呼叫 LLM、呼叫 API、寫資料庫 |
+| 會不會失敗 | 不會，它只做判斷 | 會，失敗就照規則重試 |
+| 規則 | 必須確定性 | 可以做任何事 |
+
+另外有 worker 負責執行程式，server 保管工作佇列和每一步的執行紀錄。重點是進度記在 server 上，不在 worker 的記憶體裡。
+
+課堂把 DSPy 的兩個 module 包成 activity，流程寫成 workflow，每個 activity 設定一分鐘逾時、最多重試 5 次。它仍然是 workflow，Temporal 沒有讓模型多做決定，它加的是「掛了能接回來」。
+
+### 接回來時發生什麼
+
+![Worker A 當掉後，Worker B 從頭重跑 workflow，做過的 activity 直接讀紀錄](/images/blog/cs329z-l05-temporal.svg)
+
+Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，而是從紀錄裡拿當時的結果。所以 workflow 的程式碼每次重跑都要做出一樣的決定。notebook 的註解寫得很清楚：workflow 裡不能有 LLM 呼叫，也不能有自己的 I/O。
+
+我在這裡漏掉一個。題目問哪些要放進 activity，我選了呼叫 LLM 和寫行事曆，漏了 `random.choice()`。第一次跑選到一個 emoji 並寫進行事曆，worker 掛了，重跑時 random 選到另一個，workflow 以為的和紀錄裡的就對不上。判斷方法是：同樣的輸入跑兩次，會不會得到不同的結果？會就放進 activity。亂數、現在時間都是。
+
+對照一下 LangGraph：它接回來時重跑的是被中斷的那一個 node，Temporal 重跑的是整個 workflow 再讀紀錄。兩邊的結論一樣，有副作用的事要放在獨立的單位裡，做完就被記錄。
+
+### 兩個 demo
+
+**自動重試。** 講者把選 emoji 的 activity 改成前兩次丟出 503，第三次才成功。Workflow 一行都沒改，輸出是 attempt 1、2、3，然後 added to calendar。只有失敗的那個 activity 被重試，前面的抽取沒有重跑。
+
+**長時間等待。** 一個 workflow 先把活動加進行事曆，再 `workflow.sleep()` 一段時間後提醒。講者在睡到一半時把 worker 關掉，workflow 的狀態仍然是 RUNNING。開一個新的 worker，計時器到了就繼續，行事曆上那個活動只有一筆。notebook 的註解說這一行可以睡好幾個月，因為等待的狀態存在 server 上。
+
+### 重試的陷阱
+
+自動重試只對沒有副作用的 activity 是安全的。想像寫入行事曆的 activity 發生這件事：活動已經寫進去了，但回應卡在網路上超過一分鐘。Temporal 只在 activity 成功回傳時才記成完成，所以它判定逾時，再執行一次，行事曆上就有兩筆。
+
+我第一個想法是把它拆成獨立的函式，但它本來就是獨立的 activity 了。問題在於 Temporal 真的不知道第一次有沒有成功。解法是讓這個動作可以安全地重做：寫入時附上一個唯一的 key，對方看到同一個 key 就不重複建立。這個 key 要用 workflow 的 ID 或 email 的 ID，不能在 activity 裡隨機產生，因為重試時整個 activity 會重跑，又會產生一個新的。
+
+這是我另外查 Temporal 文件補的，課堂的小範例沒有處理這件事。
+
+### Telemetry
+
+最後講者很快秀了三個工具的截圖（投影片第 119 到 121 頁）：MLflow 看一次模型呼叫的輸入輸出，LangSmith 看 token、延遲和評估分數，Langfuse 看長期的可靠度和成本。他說它們做的事大同小異，讓你看得到系統底下實際發生什麼。
+
+要注意它的界線。Trace 能告訴你那天送出的 prompt 是什麼、模型回了什麼、延遲和錯誤有沒有異常，但它不知道哪個答案才是對的。準確率要靠有標準答案的資料加上 metric。Trace 告訴你發生了什麼，評估才能告訴你好不好。
+
+講者對這一段的總結是（投影片第 122 頁）：設定好 eval、監控、durable execution，這些就是 build agent 和 engineer agent 的差別。
+
+## Best practices
+
+講者特別留了時間講這段。
+
+**先從簡單的開始。** 不一定需要 agent。他的例子是：「把所有 email 裡的活動加進行事曆」用 workflow 就好，「幫我管理行事曆」這種開放的需求才可能需要 agent。Workflow 比較可靠，也比較好除錯。資料夠多的時候甚至可以退回最左邊，直接 fine-tune 一個專門抽取的模型。
+
+**讓失敗看得到、救得回來。** Trace 每一次模型呼叫、工具呼叫、state 變化和錯誤，設定 timeout、重試上限和執行預算，把工具的錯誤丟回給 agent 讓它再試一次。他另外介紹了一篇研究 Shepherd，用一個監督 agent 觀察主要的 agent，有問題時讓它重試或分岔重來。
+
+**做你自己的 eval。** 這是他最強調的一點（錄影 1:11:20）：設計決定最好的依據就是評估，沒有好的 eval 就是在黑暗中射擊，專題的第一件事就該把 eval 建好。投影片第 128 頁還有一句：除非你在做通用的 coding agent，否則標準的 coding benchmark 不是你該拿來衡量的東西。
+
+**知道框架的限制。** 抽象讓你離底層越來越遠；系統複雜時很難找出錯在哪，所以一定要看 trace；依賴外部套件，五年後它還有人維護嗎。這張投影片引用的是 Hamel Husain 那篇〈Show me the prompt〉。
+
+整堂課收在一個循環上：
+
+![建、跑、評估、改進的循環](/images/blog/cs329z-l05-cycle.svg)
+
+## 課堂之外：我追問的六個問題
+
+以下不是課堂內容，是我聽課時想到、另外去查的。
+
+### 用量化交易的例子重做一次
+
+我最近在看量化公司的 AI 工程師職缺，所以把課堂的行事曆例子全部換成「新聞轉成交易訊號」來練習。結果同一個錯誤用三種樣子出現了三次：
+
+| 情境 | 我一開始怎麼想 | 問題 |
+| --- | --- | --- |
+| 回測框架年化報酬 80% | 沒有懷疑 | 框架預設用同一根 K 棒的收盤價成交。收盤價要收盤那一刻才知道，那時市場已經關了 |
+| 檢查抽出來的財報日期 | 日期要在今天以前 | 2026 年跑 2020 年的回測，每個日期都在今天以前。要比的是新聞發布的時間 |
+| 用 2023 年的新聞優化 prompt | 隨機抽 700 則當 train | Train 裡有 11 月的新聞，test 裡有 3 月的，等於改 prompt 時先看過未來。要照時間切 |
+
+三個都是 look-ahead bias：用了做決定那一刻還拿不到的資訊。第一個例子剛好就是這堂課的中心思想，回測框架替我決定了「用什麼價格成交」，而我沒有問。
+
+這也讓我看清楚 LLM 在量化裡的位置。下單路徑要的是微秒等級的速度和每次都一樣的結果，LLM 不會出現在那裡。它在的是研究、資料和報告的流程。
+
+### LangGraph 是 harness 嗎
+
+不是。Harness 要決定給模型什麼工具、context 怎麼組、工具怎麼執行、什麼時候停。LangGraph 只替你做存檔、暫停和接回來，其他都要自己決定。官方文件自己也這樣分層：Deep Agents 是建在 LangGraph 上的 agent harness，LangGraph 是執行流程的引擎。
+
+而且用 LangGraph 寫出來的東西也不一定是 harness。課堂的行事曆圖沒有 agent 迴圈，它是 workflow。
+
+### 那 Claude Code 和 Codex 為什麼不用 LangGraph
+
+它們沒有公開說明，下面是我的推論：
+
+1. Agent 迴圈本身很簡單，Mini SWE-agent 大約一百行。難的是工具、context 管理和停止條件，而這些 LangGraph 本來就不管。
+2. Harness 就是它們的產品。Arena 的研究顯示換 harness 成本可以差兩倍以上，這種東西不會交給第三方套件。
+3. 需求不同。它們要的是即時互動和低延遲，不太需要停好幾天的存檔和審核。
+
+反過來，agent 只是流程的一部分、需要存檔和人工審核的公司才適合用。LangChain 的案例頁列了 Replit、Klarna、Uber、Elastic，Box 則在自己的技術部落格說明它的 agent 用 LangGraph 當執行引擎。前面那些是廠商的宣傳頁，成效數字要打折看。
+
+### LangGraph 還是 Vercel AI SDK
+
+我原本用的是 Vercel AI SDK，所以也問了這題。它們解決的問題不一樣：
+
+| | Vercel AI SDK | LangGraph |
+| --- | --- | --- |
+| 語言 | TypeScript | Python 為主 |
+| 擅長 | 呼叫模型、tool calling、把回答串流到網頁 | 有分岔或迴圈的流程、每一步的 state 都要保存 |
+| 存檔、暫停等人核准 | 要自己做 | 內建 |
+
+流程會跑很久或中途要等人，用 LangGraph。主要工作是把回答即時顯示在網頁上，用 Vercel AI SDK。只是呼叫模型幾次的話，兩個可能都是多餘的。
+
+### Harness 的數據，我多讀了原始研究
+
+課堂那張圖來自 Arena 的〈HarnessTax〉。原文的範圍比較大，7 個模型乘上 3 個 harness，在 SWE-bench Lite 和 Terminal-Bench 2 各抽 30 題。在 SWE-bench Lite 上，Claude Fable 5 的成功率是 97.8%、96.7%、96.7%，每次成本是 $1.33、$0.89、$0.67。作者的解讀是 harness 主要改變成本，對錯差得不多。他們自己列的限制是只有兩個 benchmark，而且模型可能在訓練時看過題目。
+
+但這是 coding 任務上的結論。我原本想問「每天處理一萬則新聞該選哪個 harness」，後來發現問題本身就錯了：分類新聞的步驟是固定的，一次 LLM 呼叫加上程式檢查就夠，根本不需要 harness。
+
+### 權限要做成牆
+
+Pi 沒有權限系統，agent 用啟動者的權限執行。如果那台機器的環境變數裡有正式資料庫的帳密，agent 就拿得到。我被問到怎麼處理時選了「每個指令都問我一次」，理由是保有彈性。比較好的答案是啟動時就把帳密清掉：
+
+| 做法 | 依賴什麼 | 什麼時候失效 |
+| --- | --- | --- |
+| 在 prompt 寫不准 | 模型聽話 | 模型犯錯或被 prompt injection 說服 |
+| 每個指令都問人 | 人每次都專心 | 核准到第 50 次就不看了 |
+| 一開始就不給它帳密 | 什麼都不依賴 | 幾乎不會 |
+
+三個都該做，但牆一定要有。這跟 L04 的結論一樣，權限要放在執行層。
+
+## Takeaway
+
+1. **用 framework 之前先問它替你決定了什麼。** 被藏起來的細節還在照它的預設跑，出事時你得懂那一層。
+2. **判斷 workflow 還是 agent，看下一步是誰決定的。** 用了 LangGraph 不等於做了 agent，有 if/else 也不等於是 workflow，要看條件是誰訂的。
+3. **Optimizer 只會把你量的東西變好。** Metric 沒檢查的欄位它不管，metric 有漏洞它會去鑽。改 prompt 和調參數一樣會 overfit。
+4. **有副作用的事要能安全重做。** LangGraph 的 node 恢復時會重跑，Temporal 逾時會重試。把副作用放進獨立的單位，寫入時帶一個每次都相同的 key。
+5. **Harness 是一堆取捨。** 在通用 benchmark 上它主要影響成本，但你該看的是它在你自己任務上的成功率、成本和延遲。
+6. **Trace 告訴你發生了什麼，eval 才能告訴你好不好。** 想改進之前先建 eval、讀答錯的，再決定要不要加複雜度。
+
+## 考考自己
+
+隔幾天回來，先不看內文，自己答完再點開答案。
+
+**1. 講者怎麼區分 build 和 engineer 一個 agent？**
+
+<details>
+<summary>看答案</summary>
+
+把系統兜出來就是 build。Engineer 需要三樣都有：資料、系統、評估與 metric。DSPy 的 optimizer 沒有資料和 metric 就不能跑，就是這個區分的實際後果。
+
+回去看：[Build 和 engineer 差在三根柱子](#build-和-engineer-差在三根柱子)
+
+</details>
+
+**2. 有人用 LangGraph 寫了「抽取 email、程式檢查欄位、齊全就寫入行事曆」。這是 workflow 還是 agent？為什麼？**
+
+<details>
+<summary>看答案</summary>
+
+Workflow。下一步走哪裡是程式檢查欄位後決定的，模型只負責填欄位。用了哪個框架、裡面有沒有呼叫模型，都不是判斷標準。
+
+回去看：[控制流程在誰手上](#控制流程在誰手上)
+
+</details>
+
+**3. DSPy 裡把 signature 轉成 prompt 的是誰？如果換成用 LLM 來轉，會有什麼問題？**
+
+<details>
+<summary>看答案</summary>
+
+是 adapter，一段確定性的程式。如果用 LLM 轉，同一個 signature 每次得到的 prompt 可能不同，你寫的欄位說明也不保證出現在 prompt 裡，出錯時查不到模型實際看到什麼。
+
+回去看：[Adapter：把 signature 變成 prompt 的是程式](#adapter-把-signature-變成-prompt-的是程式)
+
+</details>
+
+**4. 課堂的 metric 只檢查日期、開始時間、時長。模型把活動名稱抽成完全錯的東西，其他三個都對，會拿幾分？Optimizer 會修正它嗎？**
+
+<details>
+<summary>看答案</summary>
+
+1 分。Metric 沒有檢查名稱，所以名稱對錯不影響分數。Optimizer 只看分數，對它來說名稱對和名稱錯的 prompt 一樣好，所以不會修。要它管名稱，就得把名稱寫進 metric。
+
+回去看：[Optimizer：用資料和 metric 改 prompt](#optimizer-用資料和-metric-改-prompt)
+
+</details>
+
+**5. LangGraph 的 state 有一個欄位沒有指定 reducer，兩個 node 先後各回傳一個 list。最後這個欄位是什麼？這對 agent 的對話紀錄有什麼影響？**
+
+<details>
+<summary>看答案</summary>
+
+只剩第二個 node 回傳的 list，因為預設是覆蓋。對話紀錄如果這樣，跑幾輪後只剩最新一則，使用者的要求和之前的工具結果都不見。所以 messages 要用累加型的 reducer。
+
+回去看：[我另外查的：reducer、存檔和暫停](#我另外查的-reducer-存檔和暫停)
+
+</details>
+
+**6. 一個 node 先送出通知，再呼叫 interrupt 等人核准，核准後寫入資料庫。使用者隔天核准，通知總共送出幾次？怎麼修？**
+
+<details>
+<summary>看答案</summary>
+
+兩次。恢復時那個 node 從第一行重新執行，通知又送一次。寫入只執行一次，因為第一次停在 interrupt 沒走到。最乾淨的修法是把通知拆成獨立的 node，它跑完就存檔，恢復時不會重跑。
+
+回去看：[我另外查的：reducer、存檔和暫停](#我另外查的-reducer-存檔和暫停)
+
+</details>
+
+**7. Agent 先執行 cd 到某個資料夾，再執行另一個指令。在 Mini SWE-agent 和 OpenHands 裡，第二個指令各在哪個資料夾執行？**
+
+<details>
+<summary>看答案</summary>
+
+Mini SWE-agent 在原本的資料夾，因為每個指令都在新的 shell 執行，cd 不會保留。OpenHands 在切換後的資料夾，因為它用持續的終端機。前者好重現、好評測，後者適合多步驟的工作但狀態會累積。
+
+回去看：[四個 harness 的設計選擇](#四個-harness-的設計選擇)
+
+</details>
+
+**8. Temporal 的 workflow 裡可以直接呼叫 random.choice 嗎？為什麼？**
+
+<details>
+<summary>看答案</summary>
+
+不行。接回來時 workflow 會從頭重跑，亂數每次結果不同，會跟紀錄裡已完成的步驟對不上。同樣的輸入跑兩次會得到不同結果的東西，像是 LLM、亂數、現在時間，都要放進 activity。
+
+回去看：[接回來時發生什麼](#接回來時發生什麼)
+
+</details>
+
+**9. 寫入行事曆的 activity 已經寫成功，但回應逾時，Temporal 重試了一次。最後有幾筆？怎麼避免？**
+
+<details>
+<summary>看答案</summary>
+
+兩筆。Temporal 沒收到回傳就不知道第一次成功了。要讓寫入可以安全重做：附上一個唯一的 key，對方看到同一個 key 就不重複建立。Key 要用 workflow 或 email 的 ID，不能在 activity 裡隨機產生，否則重試時又是一個新的 key。
+
+回去看：[重試的陷阱](#重試的陷阱)
+
+</details>
+
+**10. 系統的準確率不夠好，有人建議加一個框架和一個監督 agent。動手之前應該先做什麼？**
+
+<details>
+<summary>看答案</summary>
+
+先建 eval，讀答錯的例子，找出是哪一層出錯。問題可能是解析失敗掉進預設值、資料抓錯、標記規則有歧義，或 prompt 沒交代清楚，這些加框架都沒有用。增加的複雜度要說得出理由。
+
+回去看：[Best practices](#best-practices)
+
+</details>
+
+## 參考資料
+
+### 課程材料
+
+- **Lecture 5 投影片**：Frameworks & Orchestration，Stanford CS 329Z · [lecture05.pdf](https://web.stanford.edu/class/cs329z/slides/lecture05.pdf)（文中的頁碼是 PDF 頁碼）
+- **Lecture 5 課堂錄影** · [YouTube](https://www.youtube.com/watch?v=q0Q-Hy8TTps)
+- **課堂的程式碼**：DSPy、LangGraph、Temporal 三種寫法的 notebook · [cs329z/lecture5-frameworks](https://github.com/cs329z/lecture5-frameworks)
+- **課程網站**：Stanford CS 329Z: Engineering AI Agents · [cs329z.stanford.edu](https://cs329z.stanford.edu/)
+
+### 課堂提到的論文與文章
+
+- **ReAct: Synergizing Reasoning and Acting in Language Models**：Yao et al.，2022 · [arXiv:2210.03629](https://arxiv.org/abs/2210.03629)
+- **Recursive Language Models**：Zhang et al.，2025 · [arXiv:2512.24601](https://arxiv.org/abs/2512.24601)
+- **HarnessTax: How Much Does the Harness Matter for Coding Agents?**：Arena，2026 · [arena.ai](https://arena.ai/blog/coding-agents-harness-tax)
+- **Meta-Harness**：Lee et al.，2026 · [arXiv:2603.28052](https://arxiv.org/abs/2603.28052)
+- **Shepherd**：2026 · [arXiv:2605.10913](https://arxiv.org/abs/2605.10913)
+- **Measuring AI Ability to Complete Long Tasks**：METR · [metr.org/time-horizons](https://metr.org/time-horizons/)
+- **Show Me the Prompt**：Hamel Husain · [hamel.dev](https://hamel.dev/blog/posts/prompt/)
+
+### 我另外讀的
+
+- **DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines**：Khattab et al.，2023 · [arXiv:2310.03714](https://arxiv.org/abs/2310.03714)
+- **GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning**：2025 · [arXiv:2507.19457](https://arxiv.org/abs/2507.19457)
+- **LangGraph 官方文件**：Graph API、Persistence、Interrupts · [docs.langchain.com](https://docs.langchain.com/oss/python/langgraph/overview)
+- **Temporal 官方文件**：Workflow Definition、Activity Definition · [docs.temporal.io](https://docs.temporal.io/workflow-definition)
+- **Building Effective Agents**：Anthropic，2024 · [anthropic.com](https://www.anthropic.com/engineering/building-effective-agents)
+- **A Visual Guide to Agent Harnesses**：Maarten Grootendorst，2026 · [newsletter](https://newsletter.maartengrootendorst.com/p/a-visual-guide-to-agent-harnesses)
+- **Demystifying Evals for AI Agents**：Anthropic，2026 · [anthropic.com](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+- **Built with LangGraph**：LangChain 的案例頁 · [langchain.com](https://langchain.com/built-with-langgraph)
+- **How Box Built Its AI Agent with LangGraph**：Box · [blog.box.com](https://blog.box.com/how-box-built-its-ai-agent-langgraph)

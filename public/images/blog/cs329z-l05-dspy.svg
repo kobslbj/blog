@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+.bg{fill:#ffffff}.pan{fill:#f5f5f5}.box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+.boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}.boxw{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.boxg{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}.boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+.t{fill:#171717}.m{fill:#525252}.ln{stroke:#525252;stroke-width:1.8;fill:none}.ds{stroke-dasharray:6 5}.ah{fill:#525252}
+@media (prefers-color-scheme: dark){
+.bg{fill:#0a0a0a}.pan{fill:#171717}.box{fill:#0a0a0a;stroke:#525252}
+.boxa{fill:#172554;stroke:#60a5fa}.boxw{fill:#451a03;stroke:#f59e0b}
+.boxg{fill:#052e16;stroke:#4ade80}.boxr{fill:#450a0a;stroke:#f87171}
+.t{fill:#f5f5f5}.m{fill:#a3a3a3}.ln{stroke:#d4d4d4}.ah{fill:#d4d4d4}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="800" height="400" rx="12"/>
+<text class="t" x="40" y="40" text-anchor="start" font-size="14" font-weight="700">執行時：每一次呼叫</text>
+<rect class="boxa" x="31.0" y="68.0" width="138" height="64" rx="8"/>
+<text class="t" x="100" y="96" text-anchor="middle" font-size="14" font-weight="700">Signature</text>
+<text class="m" x="100" y="115" text-anchor="middle" font-size="12">要什麼：輸入與輸出</text>
+<rect class="box" x="186.0" y="68.0" width="138" height="64" rx="8"/>
+<text class="t" x="255" y="96" text-anchor="middle" font-size="14" font-weight="700">Adapter</text>
+<text class="m" x="255" y="115" text-anchor="middle" font-size="12">程式轉成 prompt</text>
+<rect class="boxw" x="331.0" y="68.0" width="138" height="64" rx="8"/>
+<text class="t" x="400" y="96" text-anchor="middle" font-size="14" font-weight="700">LLM</text>
+<text class="m" x="400" y="115" text-anchor="middle" font-size="12">唯一有隨機性的一步</text>
+<rect class="box" x="476.0" y="68.0" width="138" height="64" rx="8"/>
+<text class="t" x="545" y="96" text-anchor="middle" font-size="14" font-weight="700">Adapter</text>
+<text class="m" x="545" y="115" text-anchor="middle" font-size="12">解析並檢查格式</text>
+<rect class="boxg" x="631.0" y="68.0" width="138" height="64" rx="8"/>
+<text class="t" x="700" y="96" text-anchor="middle" font-size="14" font-weight="700">Python 物件</text>
+<text class="m" x="700" y="115" text-anchor="middle" font-size="12">有型別的結果</text>
+<path class="ln" d="M169,100 L186,100" marker-end="url(#a)"/>
+<path class="ln" d="M324,100 L331,100" marker-end="url(#a)"/>
+<path class="ln" d="M469,100 L476,100" marker-end="url(#a)"/>
+<path class="ln" d="M614,100 L631,100" marker-end="url(#a)"/>
+<path class="ln ds" d="M545,132 L545,160 L255,160 L255,134" marker-end="url(#a)"/>
+<text class="m" x="400" y="178" text-anchor="middle" font-size="12">格式不對：換一種 adapter 再試（chat → JSON），都不行才報錯</text>
+<text class="t" x="400" y="206" text-anchor="middle" font-size="12">Module 決定這一段怎麼跑：Predict 直接答、ChainOfThought 先推理、ReAct 自己選工具</text>
+<rect class="pan" x="20" y="228" width="760" height="152" rx="10"/>
+<text class="t" x="40" y="256" text-anchor="start" font-size="14" font-weight="700">最佳化時：只跑一次</text>
+<rect class="box" x="55.0" y="283.0" width="150" height="64" rx="8"/>
+<text class="t" x="130" y="311" text-anchor="middle" font-size="14" font-weight="700">Train set</text>
+<text class="m" x="130" y="330" text-anchor="middle" font-size="12">30 封標好答案的信</text>
+<rect class="box" x="255.0" y="283.0" width="150" height="64" rx="8"/>
+<text class="t" x="330" y="311" text-anchor="middle" font-size="14" font-weight="700">Metric</text>
+<text class="m" x="330" y="330" text-anchor="middle" font-size="12">分數，加上哪裡錯的說明</text>
+<rect class="boxw" x="465.0" y="283.0" width="150" height="64" rx="8"/>
+<text class="t" x="540" y="311" text-anchor="middle" font-size="14" font-weight="700">GEPA</text>
+<text class="m" x="540" y="330" text-anchor="middle" font-size="12">讀說明、反思、改寫</text>
+<rect class="boxa" x="630.0" y="283.0" width="140" height="64" rx="8"/>
+<text class="t" x="700" y="311" text-anchor="middle" font-size="14" font-weight="700">新的 instruction</text>
+<text class="m" x="700" y="330" text-anchor="middle" font-size="12">權重沒有動</text>
+<path class="ln" d="M205,315 L255,315" marker-end="url(#a)"/>
+<path class="ln" d="M405,315 L465,315" marker-end="url(#a)"/>
+<path class="ln" d="M615,315 L630,315" marker-end="url(#a)"/>
+<text class="m" x="400" y="368" text-anchor="middle" font-size="12">Optimizer 只把 metric 量到的東西變好；test set 只在最後用來打分數</text>
+</svg>

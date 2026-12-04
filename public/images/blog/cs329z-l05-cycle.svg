@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+.bg{fill:#ffffff}.pan{fill:#f5f5f5}.box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+.boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}.boxw{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.boxg{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}.boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+.t{fill:#171717}.m{fill:#525252}.ln{stroke:#525252;stroke-width:1.8;fill:none}.ds{stroke-dasharray:6 5}.ah{fill:#525252}
+@media (prefers-color-scheme: dark){
+.bg{fill:#0a0a0a}.pan{fill:#171717}.box{fill:#0a0a0a;stroke:#525252}
+.boxa{fill:#172554;stroke:#60a5fa}.boxw{fill:#451a03;stroke:#f59e0b}
+.boxg{fill:#052e16;stroke:#4ade80}.boxr{fill:#450a0a;stroke:#f87171}
+.t{fill:#f5f5f5}.m{fill:#a3a3a3}.ln{stroke:#d4d4d4}.ah{fill:#d4d4d4}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="800" height="300" rx="12"/>
+<rect class="box" x="45.0" y="58.0" width="190" height="64" rx="8"/>
+<text class="t" x="140" y="86" text-anchor="middle" font-size="14" font-weight="700">建</text>
+<text class="m" x="140" y="105" text-anchor="middle" font-size="12">最簡單能跑的版本</text>
+<rect class="box" x="305.0" y="58.0" width="190" height="64" rx="8"/>
+<text class="t" x="400" y="86" text-anchor="middle" font-size="14" font-weight="700">跑</text>
+<text class="m" x="400" y="105" text-anchor="middle" font-size="12">留下每一步的 trace</text>
+<rect class="boxa" x="565.0" y="58.0" width="190" height="64" rx="8"/>
+<text class="t" x="660" y="86" text-anchor="middle" font-size="14" font-weight="700">評估</text>
+<text class="m" x="660" y="105" text-anchor="middle" font-size="12">自己領域的 eval</text>
+<rect class="boxw" x="250.0" y="183.0" width="300" height="64" rx="8"/>
+<text class="t" x="400" y="211" text-anchor="middle" font-size="14" font-weight="700">改進</text>
+<text class="m" x="400" y="230" text-anchor="middle" font-size="12">先讀答錯的，找出是哪一層壞掉</text>
+<path class="ln" d="M235,90 L305,90" marker-end="url(#a)"/>
+<path class="ln" d="M495,90 L565,90" marker-end="url(#a)"/>
+<path class="ln" d="M660,122 L660,215 L550,215" marker-end="url(#a)"/>
+<path class="ln" d="M250,215 L140,215 L140,122" marker-end="url(#a)"/>
+<text class="t" x="400" y="278" text-anchor="middle" font-size="13">加框架、加 agent 之前，先問：eval 說問題出在哪？</text>
+</svg>
