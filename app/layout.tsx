@@ -26,18 +26,21 @@ const notoSerifTC = Noto_Serif_TC({
 export const metadata: Metadata = {
 	metadataBase: new URL(siteConfig.url),
 	title: {
-		default: siteConfig.name,
+		default: `${siteConfig.name} ${siteConfig.nameZh}｜Blog`,
 		template: `%s | ${siteConfig.name}`,
 	},
 	description: siteConfig.description,
 	openGraph: {
-		title: siteConfig.name,
+		title: `${siteConfig.name} ${siteConfig.nameZh}｜Blog`,
 		description: siteConfig.description,
 		url: siteConfig.url,
-		siteName: siteConfig.name,
+		siteName: `${siteConfig.name} ${siteConfig.nameZh}`,
 		locale: "en_US",
 		type: "website",
 	},
+	authors: [
+		{ name: `${siteConfig.name} ${siteConfig.nameZh}`, url: siteConfig.url },
+	],
 	twitter: {
 		card: "summary_large_image",
 		creator: "@juuuustin__00",

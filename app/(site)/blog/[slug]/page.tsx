@@ -108,11 +108,14 @@ export default async function BlogPost({ params }: Props) {
 		author: {
 			"@type": "Person",
 			name: siteConfig.author,
+			alternateName: siteConfig.nameZh,
 			url: `${siteConfig.url}/about`,
+			sameAs: siteConfig.sameAs,
 		},
 		publisher: {
 			"@type": "Person",
 			name: siteConfig.author,
+			alternateName: siteConfig.nameZh,
 			url: siteConfig.url,
 		},
 	};

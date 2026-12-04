@@ -6,7 +6,9 @@ import {
 
 export const metadata = {
 	title: "About",
-	description: "About me",
+	description:
+		"關於 Justin Li（李秉峻）：AI product builder and full-stack engineer from Taiwan.",
+	alternates: { canonical: "/about" },
 };
 
 const portrait = { width: 1350, height: 1800 };

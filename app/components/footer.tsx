@@ -78,7 +78,7 @@ export default function Footer() {
 		<footer className="mb-16">
 			<div className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 				<p className="text-neutral-600 dark:text-neutral-300">
-					© {new Date().getFullYear()} Justin Li
+					© {new Date().getFullYear()} Justin Li 李秉峻
 				</p>
 				<ul className="flex flex-row space-x-4 text-neutral-600 dark:text-neutral-300">
 					<li>
