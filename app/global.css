@@ -369,3 +369,18 @@ table {
 		background-color: rgb(46 125 70 / 0.5);
 	}
 }
+
+/* Home page intro terminal: output lines fade in as they arrive. */
+@keyframes chat-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.chat-msg {
+		animation: chat-in 0.35s ease-out both;
+		animation-delay: var(--chat-delay, 0ms);
+	}
+}
