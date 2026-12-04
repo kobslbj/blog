@@ -30,6 +30,7 @@ export type Book = {
 export const CONTENT_DIR = path.join(process.cwd(), "content");
 export const BLOG_DIR = path.join(CONTENT_DIR, "blog");
 export const BOOKS_DIR = path.join(CONTENT_DIR, "books");
+export const TOPICS_DIR = path.join(CONTENT_DIR, "topics");
 
 // Only letters, numbers and dashes (unicode-aware so Chinese slugs work).
 export const SLUG_PATTERN = /^[\p{L}\p{N}-]+$/u;
@@ -234,3 +235,10 @@ export function getBooks(): Book[] {
 }
 
 export { countWords, formatDate, slugify } from "./text";
+
+/** Optional reading guide for a topic, shown above its post list: content/topics/<slug>.mdx. */
+export function getTopicGuide(topicSlug: string): string | undefined {
+	const filePath = path.join(TOPICS_DIR, `${topicSlug}.mdx`);
+	if (!fs.existsSync(filePath)) return undefined;
+	return fs.readFileSync(filePath, "utf-8");
+}
