@@ -1,4 +1,3 @@
-import { IntroTerminal } from "app/components/intro-terminal";
 import { BlogPosts } from "app/components/posts";
 import { siteConfig } from "lib/site";
 
@@ -44,8 +43,23 @@ export default function Page() {
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD for SEO, data is safely serialized
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
 			/>
-			<h1 className="sr-only">Justin Li 李秉峻</h1>
-			<IntroTerminal />
+			<h1 className="mb-8 text-2xl font-semibold tracking-tighter">
+				Who am I?
+			</h1>
+			<p className="mb-4">{`I'm Justin Li (李秉峻), an AI product builder and full-stack engineer from Taiwan 🇹🇼.`}</p>
+			<p className="mb-4">{`This blog is where I share what I'm learning.`}</p>
+			<p className="mb-4">{`Outside of work, I love lifting, bouldering, and running.`}</p>
+			<p className="mb-4">
+				{`Always happy to connect. Reach out anytime for a coffee chat.`}
+			</p>
+			<p className="mb-4">
+				<a
+					href="mailto:kobs666666@gmail.com"
+					className="underline hover:opacity-70"
+				>
+					kobs666666@gmail.com
+				</a>
+			</p>
 
 			<div className="my-8">
 				<BlogPosts />
