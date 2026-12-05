@@ -203,11 +203,10 @@ Signature 不變、只換 module 的例子在上面那張表：`ExtractEvent` �
 
 - 大約要花上百萬個 token，但只在最佳化時花一次，之後每次呼叫用的是改好的 prompt。
 - 一樣會 overfit，所以要切 train、dev、test。課堂的小範例只切了 train 和 test：100% 是 test 上的分數，GEPA 只看過 train。多切一份 dev（GEPA 叫 valset）是給最佳化過程用的：每個候選 prompt 都在上面打分數，用來決定下一輪改哪一個，最後也用它挑出要回傳的那一個。沒給 valset 的話，GEPA 會拿 train 來做這件事，DSPy 會警告這樣容易對 train overfit。Test 留到最後只用一次。
-- 兩年前有人用他的 optimizer 優化數學題，產生的 prompt 是「你是星艦艦長」，分數真的變高。
 
-最後那個例子的教訓是（錄影 35:18）：metric 可以被鑽漏洞的話，optimizer 就會找到一個符合 metric、卻不是你要的 prompt。
+講者還提到一個例子（錄影 35:18）：2024 年有人用 DSPy 的 optimizer 替數學題找 prompt，Llama2-70B 在其中一組題目上得分最高的那個 prompt，內容是星艦遇到亂流、請指揮部規劃航線，答案還以「艦長日誌」開頭（[Battle & Gollapudi, 2024](https://arxiv.org/abs/2402.10949)）。分數真的比人寫的 prompt 高，但沒有人說得出為什麼。Optimizer 只管分數有沒有變高，不管 prompt 看起來合不合理。
 
-這個 demo 本身就藏著一個漏洞。Metric 不檢查活動名稱，所以模型把「看牙醫」抽成「火星派對」，只要日期、時間、時長都對，照樣拿 1 分。我第一次被問到這題時答 0 分，因為我知道火星派對是錯的，但 metric 不知道，它只知道被寫進去的那三條規則。Optimizer 只看分數，所以它不會去修名字。想讓它管什麼，就得把什麼寫進 metric。
+分數是 metric 算出來的，所以 metric 有漏洞的話，optimizer 也會照樣把分數衝高。這個 demo 本身就藏著一個漏洞。Metric 不檢查活動名稱，所以模型把「看牙醫」抽成「火星派對」，只要日期、時間、時長都對，照樣拿 1 分。我第一次被問到這題時答 0 分，因為我知道火星派對是錯的，但 metric 不知道，它只知道被寫進去的那三條規則。Optimizer 只看分數，所以它不會去修名字。想讓它管什麼，就得把什麼寫進 metric。
 
 另外兩個限制：test 只有 20 封，100% 不代表所有 email 都會對；這個數字也說不了活動名稱抽得好不好。
 
