@@ -17,7 +17,7 @@ description: "Stanford CS 329Z 第一講筆記：agent 是什麼、workflow 和 
 
 這篇記錄我上完第一堂課後，對 agent 的理解有哪些改變。我會用量化研究的兩個情境來對照：查一個回測為什麼突然變好，以及每天盤後整理公司重大訊息的流程。兩個都是我為了理解而設計的假設情境，不是實際的系統。
 
-> 這系列是我和 AI 一起學習的紀錄：先自己回答、再跑實驗驗證。Use AI to learn how to learn.
+> 這系列是我和 AI 一起學習的紀錄。先自己回答、再跑實驗驗證。Use AI to learn how to learn.
 >
 > 這篇只挑了我覺得最重要的幾個主題，Reflexion、multi-agent debate 等內容可以看投影片 slide 39–43。
 
@@ -34,9 +34,9 @@ description: "Stanford CS 329Z 第一講筆記：agent 是什麼、workflow 和 
 
 ## Agent 是什麼？
 
-Agent 不是 LLM 時代才有的概念：1995 年 Russell 和 Norvig 的教科書就把 agent 定義成「透過感測器感知、透過致動器行動」的東西，AlphaGo 這類強化學習系統也是 agent。LLM 帶來的改變是，同一個 agent 不必為每個任務重新訓練，就能處理很多不同的任務。
+Agent 不是 LLM 時代才有的概念。1995 年 Russell 和 Norvig 的教科書就把 agent 定義成「透過感測器感知、透過致動器行動」的東西，AlphaGo 這類強化學習系統也是 agent。LLM 帶來的改變是，同一個 agent 不必為每個任務重新訓練，就能處理很多不同的任務。
 
-先講 **harness**：它是包在模型外面、支撐 agent 迴圈的程式，負責執行工具、管理 context、處理回饋，以及決定什麼時候停。
+先講 **harness**。它是包在模型外面、支撐 agent 迴圈的程式，負責執行工具、管理 context、處理回饋，以及決定什麼時候停。
 
 ![Agents: Key Components](/images/blog/cs329z-l01-slide30-components.png)
 
@@ -44,7 +44,7 @@ Agent 不是 LLM 時代才有的概念：1995 年 Russell 和 Norvig 的教科�
 
 Planning、memory、tools 和 action 是 agent 的功能面向；模型提供推理與決策能力，harness 則負責提供資訊、執行工具和管理運作流程，兩者共同實現這些功能。例如 memory：模型判斷什麼值得記，harness 負責存起來、需要時再放回 context。
 
-我原本的理解是 **agent = model + harness**，但光看系統由哪些東西組成，判斷不出它怎麼運作。舉個例子：一個 RAG chatbot，固定先 retrieve、再塞進 prompt、再回答一次。有模型、檢索器和 prompt 模板，仍不足以判斷它是不是 agent。還要看模型是否能根據執行結果，動態決定接下來的行動。這種照固定順序跑的系統叫做 **workflow**：它和 agent 都屬於 **compound AI system**，差別在於**誰決定步驟**。
+我原本的理解是 **agent = model + harness**，但光看系統由哪些東西組成，判斷不出它怎麼運作。舉個例子：一個 RAG chatbot，固定先 retrieve、再塞進 prompt、再回答一次。有模型、檢索器和 prompt 模板，仍不足以判斷它是不是 agent。還要看模型是否能根據執行結果，動態決定接下來的行動。這種照固定順序跑的系統叫做 **workflow**。它和 agent 都屬於 **compound AI system**，差別在於**誰決定步驟**。
 
 ![Workflows vs. Agents: Who Decides the Steps?](/images/blog/cs329z-l01-slide56-workflow-vs-agent.png)
 
@@ -102,11 +102,11 @@ context window 的上限，受到模型架構、訓練設定，以及推論時�
 | Semantic | 歸納出的知識 | `CLAUDE.md` 裡的專案知識 |
 | Procedural | 可重複使用的技能 | skills、`CLAUDE.md` 裡的操作步驟 |
 
-分類看的是**內容**，不是檔案：同一份 `CLAUDE.md`，寫專案事實的部分偏 semantic，寫操作步驟的部分偏 procedural。
+分類看的是**內容**，不是檔案。同一份 `CLAUDE.md`，寫專案事實的部分偏 semantic，寫操作步驟的部分偏 procedural。
 
 教授在課堂上提到一個讓我印象很深的案例（錄影 52:18）：有人交代 agent「刪除 email 前先跟我確認」，結果 agent 開始大量刪信，喊停也停不下來。教授的解釋是，context 壓縮時，模型判斷「先確認」這句不重要，把它丟掉了。
 
-摘要可能不完整，甚至漏掉原本重要的操作限制。這讓我意識到：**「刪除前必須確認」不能只靠模型記得。執行刪除的工具本身，也應該檢查這次操作是否已經取得確認。**
+摘要可能不完整，甚至漏掉原本重要的操作限制。這讓我意識到，**「刪除前必須確認」不能只靠模型記得。執行刪除的工具本身，也應該檢查這次操作是否已經取得確認。**
 
 ## Tool use：寫好 description 比想像中重要
 
@@ -116,7 +116,7 @@ context window 的上限，受到模型架構、訓練設定，以及推論時�
 
 一次 tool call 會經過四步：選工具 → 填參數 → 檢查參數 → 執行。模型負責產生工具呼叫，由執行環境檢查參數並執行。對應到 Vercel AI SDK，大致就是 `description`、`inputSchema`、`execute`。
 
-那 tool call 在 agent 的哪一部分？它是迴圈裡的「行動」，但橫跨三個元件：模型輸出一段呼叫請求（例如 `read_file(path="test.py")`），模型本身其實不會執行任何東西；harness 負責檢查參數、真的去執行；執行結果再放回 context，變成模型下一輪看到的觀察。課程把 tool call 和「跟使用者互動」「回覆使用者」一起歸為 agent actions。
+那 tool call 在 agent 的哪一部分？它是迴圈裡的「行動」，但橫跨三個元件：模型輸出一段呼叫請求（例如 `read_file(path="test.py")`），模型本身不會執行任何東西；harness 負責檢查參數、真的去執行；執行結果再放回 context，變成模型下一輪看到的觀察。課程把 tool call 和「跟使用者互動」「回覆使用者」一起歸為 agent actions。
 
 也因為真正執行的是 harness，刪信那個「先確認」的檢查，應該放在執行層，而不是只靠模型記得。`inputSchema` 只能檢查參數的格式對不對，像「這個使用者有沒有權限」「刪除前有沒有確認過」這類業務條件，要由執行層另外檢查。
 
@@ -124,7 +124,7 @@ description 不是影響工具選擇的唯一因素，但寫得太模糊時，�
 
 ## Workflow vs Agent：拿重大訊息分類來想
 
-回到上面那張圖：workflow 和 agent 的差別在於**誰控制下一步**。假設有一個每天盤後整理公司重大訊息的流程，目的是挑出值得研究員看的那幾則。我把它拆開，看每一步交給誰：
+回到上面那張圖。workflow 和 agent 的差別在於**誰控制下一步**。假設有一個每天盤後整理公司重大訊息的流程，目的是挑出值得研究員看的那幾則。我把它拆開，看每一步交給誰：
 
 | 步驟 | 交給誰 | 為什麼 |
 | --- | --- | --- |
@@ -171,7 +171,7 @@ description 不是影響工具選擇的唯一因素，但寫得太模糊時，�
 3. **CoT 是想得更仔細，ReAct 是邊做邊查證。** 缺資訊的時候，多想幾次或多問幾次都取代不了去環境裡拿證據，像去比對回測的輸出。
 4. **Context 像 RAM，memory 像硬碟。** context 有上限，放得下也不一定用得好，所以要決定哪些東西存起來、什麼時候再拿出來。
 5. **重要的規則不能只靠模型記得。** 摘要會漏東西，像「刪除前先確認」這種限制，要放在執行工具的那一層檢查。
-6. **「這步讓模型判斷」和「流程讓模型決定」是兩回事。** 重大訊息的分類交給模型，但流程固定，它其實還是 workflow。
+6. **「這步讓模型判斷」和「流程讓模型決定」是兩回事。** 重大訊息的分類交給模型，但流程固定，它還是 workflow。
 7. **評估 agent 要跟笨方法比，也要算成本。** 只比笨方法好一點、卻貴很多，在商業上就不划算。
 
 下一堂是 LLMs for builders，會從 attention 和 context window 繼續講下去。

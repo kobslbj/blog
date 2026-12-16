@@ -137,7 +137,7 @@ class ExtractEvent(dspy.Signature):
 
 第 3 步的「再試」是用 JSON 格式重新問模型一次，所以會多一次呼叫的費用和時間。這點課堂沒講，是我看 DSPy 原始碼確認的。
 
-我在這裡答錯過。我以為把 signature 轉成 prompt 的是另一個 LLM，其實是確定性的程式（錄影 20:03）。這個差別很重要：同一個 signature 每次轉出來的 prompt 都一樣，整個流程唯一有隨機性的地方就是呼叫模型那一下，出錯時才查得到原因。
+我在這裡答錯過。我以為把 signature 轉成 prompt 的是另一個 LLM，其實是確定性的程式（錄影 20:03）。這個差別很重要。同一個 signature 每次轉出來的 prompt 都一樣，整個流程唯一有隨機性的地方就是呼叫模型那一下，出錯時才查得到原因。
 
 ### Module：同一份合約換不同做法
 
@@ -202,7 +202,7 @@ Signature 不變、只換 module 的例子在上面那張表：`ExtractEvent` �
 課堂上的幾個問答值得記下來：
 
 - 大約要花上百萬個 token，但只在最佳化時花一次，之後每次呼叫用的是改好的 prompt。
-- 一樣會 overfit，所以要切 train、dev、test。課堂的小範例只切了 train 和 test：100% 是 test 上的分數，GEPA 只看過 train。多切一份 dev（GEPA 叫 valset）是給最佳化過程用的：每個候選 prompt 都在上面打分數，用來決定下一輪改哪一個，最後也用它挑出要回傳的那一個。沒給 valset 的話，GEPA 會拿 train 來做這件事，DSPy 會警告這樣容易對 train overfit。Test 留到最後只用一次。
+- 一樣會 overfit，所以要切 train、dev、test。課堂的小範例只切了 train 和 test。100% 是 test 上的分數，GEPA 只看過 train。多切一份 dev（GEPA 叫 valset）是給最佳化過程用的。每個候選 prompt 都在上面打分數，用來決定下一輪改哪一個，最後也用它挑出要回傳的那一個。沒給 valset 的話，GEPA 會拿 train 來做這件事，DSPy 會警告這樣容易對 train overfit。Test 留到最後只用一次。
 
 講者還提到一個例子（錄影 35:18）：2024 年有人用 DSPy 的 optimizer 替數學題找 prompt，Llama2-70B 在其中一組題目上得分最高的那個 prompt，內容是星艦遇到亂流、請指揮部規劃航線，答案還以「艦長日誌」開頭（[Battle & Gollapudi, 2024](https://arxiv.org/abs/2402.10949)）。分數真的比人寫的 prompt 高，但沒有人說得出為什麼。Optimizer 只管分數有沒有變高，不管 prompt 看起來合不合理。
 
@@ -250,9 +250,9 @@ builder.add_conditional_edges("extract", route)
 
 兩張圖的 route 都是普通的 Python。上面那個的條件是程式訂的，三個欄位都有值才繼續。下面那個只是轉達 LLM 的決定，回覆裡有 tool call 就去執行，沒有就結束。兩邊都有 if/else，所以判斷 workflow 還是 agent 要看 if 的條件是誰決定的。
 
-課堂上有學生問為什麼要把流程寫成圖，講者給了四個理由（錄影 46:33）：可以單獨重試某個 node、比較好觀察、用 state machine 思考問題比較清楚、每個 node 可以放在不同機器上跑。最後一點我另外查了：開源的 LangGraph 在呼叫 `invoke` 的那個程式裡跑完整張圖，node 不會自動分到不同機器。要分散，得用 LangSmith 的 Agent Server 部署，或用 `RemoteGraph` 把另一台機器上的圖接進來當一個 node。
+課堂上有學生問為什麼要把流程寫成圖，講者給了四個理由（錄影 46:33）：可以單獨重試某個 node、比較好觀察、用 state machine 思考問題比較清楚、每個 node 可以放在不同機器上跑。最後一點我另外查了。開源的 LangGraph 在呼叫 `invoke` 的那個程式裡跑完整張圖，node 不會自動分到不同機器。要分散，得用 LangSmith 的 Agent Server 部署，或用 `RemoteGraph` 把另一台機器上的圖接進來當一個 node。
 
-Conditional edge 有一個容易誤會的地方：它只擋得住你事先寫進條件的那幾種錯。信上寫 11:00，模型抽成 10:00，欄位有值，route 就放行了。這種看起來合理的錯，要靠另一個來源交叉比對，或用有標準答案的資料去量整體錯多少。
+Conditional edge 有一個容易誤會的地方。它只擋得住你事先寫進條件的那幾種錯。信上寫 11:00，模型抽成 10:00，欄位有值，route 就放行了。這種看起來合理的錯，要靠另一個來源交叉比對，或用有標準答案的資料去量整體錯多少。
 
 ### 我另外查的：reducer、存檔和暫停
 
@@ -279,7 +279,7 @@ graph.invoke({...}, config)                  # 跑到 interrupt 就停
 graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id 接回來
 ```
 
-文件特別警告一件事：恢復時，暫停的那個 node 會從第一行重新執行。所以寫在 `interrupt()` 前面的通知會送兩次。最乾淨的修法是把有副作用的事拆成獨立的 node，它一跑完就被存檔，之後不會再跑。
+文件特別警告一件事。恢復時，暫停的那個 node 會從第一行重新執行。所以寫在 `interrupt()` 前面的通知會送兩次。最乾淨的修法是把有副作用的事拆成獨立的 node，它一跑完就被存檔，之後不會再跑。
 
 順帶一提，`thread_id` 跟作業系統的 thread 沒有關係，名字來自「對話串」。它比較像把 context switch 時存下來的狀態寫到磁碟上，所以關機之後還在。
 
@@ -314,11 +314,11 @@ graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id �
 
 同一個模型換 harness 結果就不一樣，而且沒有一個 harness 永遠最好。講者的結論很短：這些是要檢查和最佳化的東西。
 
-看這張表要小心一點：成功率只差幾個百分點，成本的差距比較明顯，Fable 5 最貴的比最便宜的多了將近六成。這份研究的題數和限制，我寫在後面的[追問](#harness-的數據-我多讀了原始研究)裡。
+看這張表要小心一點。成功率只差幾個百分點，成本的差距比較明顯，Fable 5 最貴的比最便宜的多了將近六成。這份研究的題數和限制，我寫在後面的[追問](#harness-的數據-我多讀了原始研究)裡。
 
 ### Meta-Harness
 
-最後是一篇研究（投影片第 87、88 頁）：讓 LLM 提出 harness 的程式碼，在任務上跑、打分數，把程式碼、執行紀錄和分數存起來，再讓 LLM 讀這些紀錄提出下一版。論文顯示這樣演化出來的 harness 在 Terminal-Bench 2 上越來越好。
+最後是一篇研究（投影片第 87、88 頁）。它讓 LLM 提出 harness 的程式碼，在任務上跑、打分數，把程式碼、執行紀錄和分數存起來，再讓 LLM 讀這些紀錄提出下一版。論文顯示這樣演化出來的 harness 在 Terminal-Bench 2 上越來越好。
 
 講者自己補了一個保留（錄影 1:00:38）：拿它跟 Claude Code 比不太公平，因為它是看著 Terminal-Bench 的題目去最佳化的，Claude Code 是要什麼都能做。這就是前面 optimizer 那段講的 overfitting，只是對象從 prompt 換成整個 harness。
 
@@ -326,7 +326,7 @@ graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id �
 
 ### 為什麼需要它
 
-講者先放了 METR 的圖（投影片第 92 頁）：模型有五成機率做得完的軟體任務越來越長，METR 的論文估計大約每七個月翻一倍。他提醒圖上的長度是人類做完那個任務要花的時間，不是模型花的時間。不過 agent 確實會跑很久，所以底下的基礎設施要可靠（投影片第 93 頁）。我的理解是，跑越久，中途機器出問題的機會就越大。
+講者先放了 METR 的圖（投影片第 92 頁）。模型有五成機率做得完的軟體任務越來越長，METR 的論文估計大約每七個月翻一倍。他提醒圖上的長度是人類做完那個任務要花的時間，不是模型花的時間。不過 agent 確實會跑很久，所以底下的基礎設施要可靠（投影片第 93 頁）。我的理解是，跑越久，中途機器出問題的機會就越大。
 
 Temporal 把程式拆成兩種東西：
 
@@ -349,9 +349,9 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 我在這裡漏掉一個。題目問哪些要放進 activity，我選了呼叫 LLM 和寫行事曆，漏了 `random.choice()`。第一次跑選到一個 emoji 並寫進行事曆，worker 掛了，重跑時 random 選到另一個，workflow 以為的和紀錄裡的就對不上。判斷方法是：同樣的輸入跑兩次，會不會得到不同的結果？會就放進 activity。亂數、現在時間都是。
 
-我後來查文件，Temporal 的 Python SDK 還有另一條路：`workflow.random()` 和 `workflow.now()` 重跑時會給出跟上次一樣的值，可以直接寫在 workflow 裡。不能直接用的是 Python 內建的 `random` 和 `datetime.now()`。
+我後來查文件，Temporal 的 Python SDK 還有另一條路。`workflow.random()` 和 `workflow.now()` 重跑時會給出跟上次一樣的值，可以直接寫在 workflow 裡。不能直接用的是 Python 內建的 `random` 和 `datetime.now()`。
 
-對照一下 LangGraph：它接回來時重跑的是被中斷的那一個 node，Temporal 重跑的是整個 workflow 再讀紀錄。兩邊的結論一樣，有副作用的事要放在獨立的單位裡，做完就被記錄。
+對照一下 LangGraph。它接回來時重跑的是被中斷的那一個 node，Temporal 重跑的是整個 workflow 再讀紀錄。兩邊的結論一樣，有副作用的事要放在獨立的單位裡，做完就被記錄。
 
 ### 兩個 demo
 
@@ -363,7 +363,7 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 自動重試只對沒有副作用的 activity 是安全的。想像寫入行事曆的 activity 發生這件事：活動已經寫進去了，但回應卡在網路上超過一分鐘。Temporal 只在 activity 成功回傳時才記成完成，所以它判定逾時，再執行一次，行事曆上就有兩筆。
 
-我第一個想法是把它拆成獨立的函式，但它本來就是獨立的 activity 了。問題在於 Temporal 真的不知道第一次有沒有成功。解法是讓這個動作可以安全地重做，工程上叫冪等（idempotent）：寫入時附上一個唯一的 key（idempotency key），對方看到同一個 key 就不重複建立。
+我第一個想法是把它拆成獨立的函式，但它本來就是獨立的 activity 了。問題在於 Temporal 真的不知道第一次有沒有成功。解法是讓這個動作可以安全地重做，工程上叫冪等（idempotent）。寫入時附上一個唯一的 key（idempotency key），對方看到同一個 key 就不重複建立。
 
 這個 key 只有一個條件：同一個 activity 重試幾次都要一樣。Temporal 的文件建議用 workflow run ID 加上 activity ID，這兩個在 activity 裡就讀得到；也可以用 email 的 ID 這種本來就唯一的值。不能在 activity 裡隨機產生，因為重試時整個 activity 會重跑，又會產生一個新的。前提是對方的 API 認得這種 key。不認得的話，就要自己在寫入前先查有沒有同一筆。
 
@@ -413,7 +413,7 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 ### LangGraph 是 harness 嗎
 
-不是。Harness 要決定給模型什麼工具、context 怎麼組、工具怎麼執行、什麼時候停。LangGraph 只替你做存檔、暫停和接回來，其他都要自己決定。官方文件自己也這樣分層：Deep Agents 是建在 LangGraph 上的 agent harness，LangGraph 是執行流程的引擎。
+不是。Harness 要決定給模型什麼工具、context 怎麼組、工具怎麼執行、什麼時候停。LangGraph 只替你做存檔、暫停和接回來，其他都要自己決定。官方文件自己也這樣分層。Deep Agents 是建在 LangGraph 上的 agent harness，LangGraph 是執行流程的引擎。
 
 而且用 LangGraph 寫出來的東西也不一定是 harness。課堂的行事曆圖沒有 agent 迴圈，它是 workflow。
 
@@ -450,7 +450,7 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 作者的解讀是 harness 主要改變成本，對錯差得不多。每一格只有 90 次執行，差 1.1 個百分點就是多對一次，所以課堂那張圖上幾個百分點的高低不能看得太認真。他們自己列的限制是只有兩個 benchmark，而且模型可能在訓練時看過題目。
 
-但這是 coding 任務上的結論。我原本想問「每天處理一萬則新聞該選哪個 harness」，後來發現問題本身就錯了：分類新聞的步驟是固定的，一次 LLM 呼叫加上程式檢查就夠，根本不需要 harness。
+但這是 coding 任務上的結論。我原本想問「每天處理一萬則新聞該選哪個 harness」，後來發現問題本身就錯了。分類新聞的步驟是固定的，一次 LLM 呼叫加上程式檢查就夠，根本不需要 harness。
 
 ### 權限要做成牆
 
@@ -572,7 +572,7 @@ Mini SWE-agent 在原本的資料夾，因為每個指令都在新的 shell 執�
 <details>
 <summary>看答案</summary>
 
-兩筆。Temporal 沒收到回傳就不知道第一次成功了。要讓寫入可以安全重做：附上一個唯一的 key，對方看到同一個 key 就不重複建立。Key 要用 workflow 或 email 的 ID，不能在 activity 裡隨機產生，否則重試時又是一個新的 key。
+兩筆。Temporal 沒收到回傳就不知道第一次成功了。要讓寫入可以安全重做。附上一個唯一的 key，對方看到同一個 key 就不重複建立。Key 要用 workflow 或 email 的 ID，不能在 activity 裡隨機產生，否則重試時又是一個新的 key。
 
 回去看：[重試的陷阱](#重試的陷阱)
 
