@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+  <style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="800" height="300" rx="12"/>
+  <line class="bd" x1="255" y1="30" x2="255" y2="270"/>
+  <text class="m" x="245" y="44" text-anchor="end" font-size="12">網際網路</text>
+  <text class="m" x="265" y="44" font-size="12">內部</text>
+  <rect class="box" x="40" y="110" width="170" height="80" rx="8"/>
+  <text class="t" x="125.0" y="146.0" text-anchor="middle" font-size="15" font-weight="700">攻擊者</text>
+  <text class="m" x="125.0" y="168.0" text-anchor="middle" font-size="12">碰不到內部 API</text>
+  <rect class="boxa" x="315" y="110" width="170" height="80" rx="8"/>
+  <text class="t" x="400.0" y="146.0" text-anchor="middle" font-size="15" font-weight="700">後端 + LLM</text>
+  <text class="m" x="400.0" y="168.0" text-anchor="middle" font-size="12">照訊息呼叫工具</text>
+  <rect class="boxr" x="590" y="110" width="170" height="80" rx="8"/>
+  <text class="t" x="675.0" y="146.0" text-anchor="middle" font-size="15" font-weight="700">內部 API</text>
+  <text class="m" x="675.0" y="168.0" text-anchor="middle" font-size="12">只認後端的金鑰</text>
+  <path class="ln" d="M210,150 L311,150" marker-end="url(#a)"/>
+  <path class="ln" d="M485,150 L586,150" marker-end="url(#a)"/>
+  <text class="t" x="262" y="96" text-anchor="middle" font-size="13">① 送出一段聊天訊息</text>
+  <text class="t" x="537" y="96" text-anchor="middle" font-size="13">② 帶著後端的金鑰呼叫</text>
+  <text class="r" x="675" y="212" text-anchor="middle" font-size="13" font-weight="700">③ 是後端的金鑰，放行</text>
+  <path class="ld" d="M675,224 L675,250 L125,250 L125,194" marker-end="url(#a)"/>
+  <text class="m" x="400" y="272" text-anchor="middle" font-size="13">④ 別人的資料寫進回覆，回給攻擊者</text>
+</svg>

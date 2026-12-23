@@ -2,7 +2,8 @@
 title: "Web LLM attacks（一）：LLM 替攻擊者呼叫 API"
 publishedAt: "2026-12-22"
 topic: "web-security"
-draft: true
+image: "/images/blog/web-llm-attacks-01-cover.png"
+description: "PortSwigger Web LLM attacks 筆記：LLM integration 為什麼像 SSRF、LLM API 的七個步驟、excessive agency，以及檢查該放在哪一層。"
 ---
 
 這篇整理 [PortSwigger Web Security Academy](https://portswigger.net/web-security/llm-attacks) 「Web LLM attacks」單元的前兩個觀念
@@ -60,6 +61,8 @@ PortSwigger 說，攻擊 LLM integration 在高層次上類似 SSRF，兩者都�
 | 攻擊者控制的 | 一個網址 | 一段聊天訊息 |
 | 替他轉送的 | 照網址發請求的伺服器 | 後端加 LLM |
 | 信錯的元件 | 管理頁，看到來自本機就放行 | 內部 API，看到後端的金鑰就放行 |
+
+![LLM integration 的流程：攻擊者送出聊天訊息，後端和 LLM 帶著後端的金鑰呼叫內部 API，內部 API 看到金鑰就放行，別人的資料被寫進回覆](/images/blog/web-llm-attacks-01-flow.svg)
 
 直覺會覺得錯的是 LLM，因為它被騙了。但 SSRF 裡的伺服器照網址發請求，沒有人會說是伺服器被騙，那是它的功能。模型照使用者的話去呼叫工具也是它的功能。該負責檢查的是收到請求的那個 API。
 

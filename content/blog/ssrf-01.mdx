@@ -2,7 +2,8 @@
 title: "SSRF：伺服器替攻擊者發請求"
 publishedAt: "2026-12-21"
 topic: "web-security"
-draft: true
+image: "/images/blog/ssrf-01-cover.png"
+description: "PortSwigger Web Security Academy 的 SSRF 筆記：伺服器怎麼被帶去連內部服務、為什麼會有信任本機的設計、blind SSRF，以及過濾輸入為什麼擋不住。"
 ---
 
 這篇整理 [PortSwigger Web Security Academy](https://portswigger.net/web-security/ssrf) 的 SSRF 單元。SSRF 是 server-side request forgery。
@@ -14,6 +15,8 @@ draft: true
 ## SSRF 是什麼
 
 一個網站有「貼網址，產生連結預覽」的功能，伺服器會自己去抓那個網址，把內容回給你。攻擊者把網址填成伺服器自己的管理頁。這個管理頁原本的保護是「只接受本機來的連線」，而請求確實來自本機，所以它放行，內容就被當成預覽回給攻擊者。
+
+![SSRF 流程：攻擊者填入管理頁的網址，網站伺服器從本機發出請求，管理頁看到來源是本機就放行，內容被當成預覽回給攻擊者](/images/blog/ssrf-01-flow.svg)
 
 這裡有三個角色：
 

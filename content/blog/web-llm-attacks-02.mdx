@@ -2,7 +2,8 @@
 title: "Web LLM attacks（二）：身分不能交給模型"
 publishedAt: "2026-12-23"
 topic: "web-security"
-draft: true
+image: "/images/blog/web-llm-attacks-02-cover.png"
+description: "接了 LLM 的系統，內部 API 該檢查什麼：身分由後端從 session 取、不經過模型，以及 PostgreSQL row-level security 能擋到哪裡。"
 ---
 
 [上一篇](/blog/web-llm-attacks-01)說，LLM 後面的 API 要自己檢查身分和權限。這篇寫它該檢查什麼，以及資料庫能不能代勞。
@@ -21,6 +22,8 @@ draft: true
 2. 模型呼叫工具時，參數裡沒有「我是誰」這個欄位。
 3. 後端實際打內部 API 時，自己從 session 取出身分附上去。
 4. 內部 API 驗這個身分，只回這個人能看的資料。
+
+![身分的路徑：使用者的 session 只到後端，LLM 回傳的工具參數裡沒有身分欄位，後端從 session 取出使用者 ID 再呼叫內部 API](/images/blog/web-llm-attacks-02-identity.svg)
 
 模型能影響的只有第 2 步的參數，第 3 步是程式做的。攻擊者傳一樣的訊息，拿到的只有自己的資料。
 

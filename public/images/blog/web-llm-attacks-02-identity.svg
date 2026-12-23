@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+  <style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="800" height="340" rx="12"/>
+  <rect class="box" x="40" y="60" width="170" height="80" rx="8"/>
+  <text class="t" x="125.0" y="96.0" text-anchor="middle" font-size="15" font-weight="700">使用者</text>
+  <text class="m" x="125.0" y="118.0" text-anchor="middle" font-size="12">已登入</text>
+  <rect class="boxa" x="315" y="60" width="170" height="80" rx="8"/>
+  <text class="t" x="400.0" y="96.0" text-anchor="middle" font-size="15" font-weight="700">後端</text>
+  <text class="m" x="400.0" y="118.0" text-anchor="middle" font-size="12">持有 session</text>
+  <rect class="box" x="590" y="60" width="170" height="80" rx="8"/>
+  <text class="t" x="675.0" y="96.0" text-anchor="middle" font-size="15" font-weight="700">內部 API</text>
+  <text class="m" x="675.0" y="118.0" text-anchor="middle" font-size="12">驗身分和資料歸屬</text>
+  <rect class="box" x="315" y="230" width="170" height="80" rx="8"/>
+  <text class="t" x="400.0" y="266.0" text-anchor="middle" font-size="15" font-weight="700">LLM</text>
+  <text class="m" x="400.0" y="288.0" text-anchor="middle" font-size="12">只會產生文字</text>
+  <path class="ln" d="M210,100 L311,100" marker-end="url(#a)"/>
+  <path class="ln" d="M485,100 L586,100" marker-end="url(#a)"/>
+  <text class="t" x="262" y="46" text-anchor="middle" font-size="13">訊息 + session</text>
+  <text class="t" x="537" y="46" text-anchor="middle" font-size="13">參數 + 使用者 ID</text>
+  <text class="m" x="675" y="164" text-anchor="middle" font-size="12">使用者 ID 由後端從 session 取</text>
+  <path class="ln" d="M375,140 L375,226" marker-end="url(#a)"/>
+  <path class="ln" d="M425,230 L425,144" marker-end="url(#a)"/>
+  <text class="t" x="363" y="190" text-anchor="end" font-size="13">訊息</text>
+  <text class="t" x="437" y="182" font-size="13">工具名稱和參數</text>
+  <text class="r" x="437" y="202" font-size="12" font-weight="700">沒有「我是誰」這個欄位</text>
+</svg>
