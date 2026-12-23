@@ -36,6 +36,13 @@ export const topics: Topic[] = [
 		series: "Quantitative Trading 筆記",
 	},
 	{
+		slug: "web-security",
+		label: "Web Security",
+		description:
+			"PortSwigger Web Security Academy 的學習筆記，照學習順序排列。",
+		series: "Web Security 筆記",
+	},
+	{
 		slug: "frontend",
 		label: "Frontend",
 		description: "前端基礎觀念的整理。",

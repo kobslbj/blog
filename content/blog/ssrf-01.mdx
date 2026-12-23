@@ -1,0 +1,78 @@
+---
+title: "SSRF：伺服器替攻擊者發請求"
+publishedAt: "2026-12-21"
+topic: "web-security"
+draft: true
+---
+
+這篇整理 [PortSwigger Web Security Academy](https://portswigger.net/web-security/ssrf) 的 SSRF 單元。SSRF 是 server-side request forgery。
+
+## 結論
+
+伺服器照使用者給的網址發請求，內部服務看到請求來自自己人就放行。檢查輸入的字串擋不住，要檢查請求最後連到哪裡，並且讓收到請求的內部服務自己驗權限。
+
+## SSRF 是什麼
+
+一個網站有「貼網址，產生連結預覽」的功能，伺服器會自己去抓那個網址，把內容回給你。攻擊者把網址填成伺服器自己的管理頁。這個管理頁原本的保護是「只接受本機來的連線」，而請求確實來自本機，所以它放行，內容就被當成預覽回給攻擊者。
+
+這裡有三個角色：
+
+- **攻擊者**：控制一個輸入，但連不到目標。
+- **中間的伺服器**：連得到目標，而且照攻擊者給的輸入去發請求。
+- **內部目標**：看到請求來自自己人就信了。
+
+管理頁只看連線是不是從本機來。可是只要中間有人代送，「誰送出請求」和「誰決定請求內容」就是兩個不同的人，管理頁驗到的是前者。這種問題有個名字叫 confused deputy。
+
+## 攻擊的對象有兩種
+
+差別在伺服器被帶去連誰。
+
+第一種是連回伺服器自己，上面的管理頁就是。第二種是連到同一個內網裡的其他後端系統。這些系統從外面連不到，平常靠網路隔離保護，所以本身的防護常常比較鬆，很多功能不用驗證就能用。
+
+## 為什麼會有「本機來的就放行」這種設計
+
+PortSwigger 列了三個原因：
+
+- 權限檢查做在應用程式前面的另一個元件上，例如 reverse proxy。請求從伺服器自己繞回來時不會經過它。
+- 為了災難復原，允許從本機來的人不登入就進管理功能，管理員弄丟密碼時還救得回來。這個設計的前提是能從本機連進來的只有自己人。
+- 管理介面開在另一個 port 上。開在別的 port 本身擋不住人，擋住人的是防火牆只對外開放網站的 port，或是管理介面只聽本機。伺服器自己發的請求不受這兩者限制。
+
+三個原因分開看都說得通，所以這種洞不容易在 code review 被抓到。
+
+## 看不到回應的 blind SSRF
+
+伺服器照攻擊者給的網址發了請求，但回應沒有顯示給攻擊者，這叫 blind SSRF。
+
+它的影響通常比較小，因為讀不到內部資料。要確認它存在，做法是讓伺服器去連一台自己控制的機器，再看那台機器有沒有收到連線。
+
+讀不到回應還是可能很嚴重。攻擊者不需要看到回應，也能讓伺服器把請求送到內網某個有已知漏洞的服務。這時被拿下的是那台內網機器，不一定是發請求的這台。
+
+## 過濾輸入為什麼擋不住
+
+最直覺的修法是檢查使用者給的網址。常見的檢查有兩種，各有繞過的方式。
+
+| 檢查方式 | 為什麼不夠 |
+| --- | --- |
+| 黑名單，擋掉指向本機的寫法 | 同一個位址有很多種等價的寫法。例如 `127.1` 和把 IP 寫成一個十進位整數，連到的都是本機。也可以換大小寫、做編碼。清單列不完。 |
+| 白名單，只允許特定網域 | 檢查網址的程式和實際發請求的程式，對同一串字的解讀可能不同。網址裡可以放帳號、可以放 `#` 後面的片段，攻擊者會把白名單要的字串塞在檢查程式以為是主機名稱、發請求的程式卻不當成主機名稱的位置。 |
+
+還有兩種繞法跟用黑名單或白名單無關。
+
+第一種是轉址。網址本身通過檢查，但那個網站會把請求轉到別處。如果發請求的程式會自動跟著轉址，又沒有對轉址後的目標再檢查一次，請求就進了內網。白名單裡的網站只要有一個會照參數任意轉址，也就是有 open redirection，白名單就破了。
+
+第二種是 DNS rebinding。檢查的時候網域解析到一個正常的外部 IP，真正發請求的時候同一個網域改成解析到內部 IP。這一點 PortSwigger 的 SSRF 頁面沒有寫，是我補的。
+
+這些繞法能成立，是因為檢查都只看輸入的字串，沒有看請求最後連到哪裡，也沒有讓收到請求的內部服務自己驗權限。
+
+## 輸入點不一定長得像網址
+
+- 請求裡只放主機名稱或一段路徑，伺服器再拼成完整網址。
+- 資料格式本身可以帶網址。XML 可以宣告外部實體，解析器遇到會去抓那個位址，這是 XXE。
+- 有些網站的分析軟體會去連 Referer 標頭裡的網址。
+
+## 延伸閱讀
+
+- PortSwigger Web Security Academy, [Server-side request forgery (SSRF)](https://portswigger.net/web-security/ssrf)。這篇筆記的主要來源。
+- PortSwigger Web Security Academy, [Blind SSRF vulnerabilities](https://portswigger.net/web-security/ssrf/blind)。
+- OWASP, [Server-Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)。防守方該怎麼做的整理。
+- Norm Hardy, [The Confused Deputy (or why capabilities might have been invented)](https://css.csail.mit.edu/6.566/2011/readings/confused-deputy.html)，Operating Systems Review，1988。Confused deputy 這個詞的出處。

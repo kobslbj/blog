@@ -1,0 +1,66 @@
+---
+title: "Web LLM attacks（二）：身分不能交給模型"
+publishedAt: "2026-12-23"
+topic: "web-security"
+draft: true
+---
+
+[上一篇](/blog/web-llm-attacks-01)說，LLM 後面的 API 要自己檢查身分和權限。這篇寫它該檢查什麼，以及資料庫能不能代勞。
+
+## 結論
+
+身分由後端從 session 取，不經過模型。內部 API 除了驗這個人是誰，還要驗他能不能動參數指到的那筆資料。資料庫的 row-level security 可以再擋一層，前提是資料庫知道最終使用者是誰，而且連線用的角色沒有繞過 policy 的權限。
+
+## 內部 API 該檢查什麼
+
+我第一次回答這題的時候說「檢查是誰發出的請求」。這個答案是錯的，發請求的是自己的後端，驗它沒有意義，漏洞本來就出在這裡。
+
+要檢查的是登入的使用者是誰，以及他能不能動這筆資料。這個身分不能經過模型：
+
+1. 使用者登入時拿到 session，這是瀏覽器和後端之間的事，模型看不到。
+2. 模型呼叫工具時，參數裡沒有「我是誰」這個欄位。
+3. 後端實際打內部 API 時，自己從 session 取出身分附上去。
+4. 內部 API 驗這個身分，只回這個人能看的資料。
+
+模型能影響的只有第 2 步的參數，第 3 步是程式做的。攻擊者傳一樣的訊息，拿到的只有自己的資料。
+
+這四步擋住的是「冒用別人的身分」，有兩件事它擋不住。
+
+第一，其他參數還是模型填的。如果工具有一個訂單編號的參數，內部 API 要檢查這張訂單是不是這個人的，不能只檢查這個人有沒有登入。參數本身也要當成使用者輸入來驗。
+
+第二，它擋不住用受害者自己的身分做事。如果指令藏在受害者請 LLM 讀的內容裡，身分檢查驗到的是受害者本人，會放行。這要靠上一篇講的另外兩層，不給那個能力，以及有副作用的操作要人確認。
+
+身分用什麼形式傳，是另一個問題，防的對象也不同。上面的威脅是外面的人操縱模型。如果還要防內網裡其他被攻破的服務冒充後端，身分就不能只是一個明文的 `user_id`，要用簽章過、驗得了的短效憑證，權限範圍只開聊天功能需要的。
+
+## 資料庫的權限做得到嗎
+
+靠資料庫可以擋掉一部分，但要同時解決兩件事。
+
+一般的 RBAC 粒度不夠。它是照角色給權限，例如「客服角色可以讀使用者表」。這裡要擋的是同一張表裡 A 不能讀 B 的那一列，要用 row-level security。
+
+資料庫還要知道最終使用者是誰。多數後端用一個服務帳號連資料庫，資料庫看到的永遠是同一個角色，這樣驗的還是後端，問題只是往下搬了一層。
+
+在 PostgreSQL 裡，做法是後端在每個 transaction 開頭把使用者 ID 設成一個 session 變數，policy 再去讀它：
+
+```sql
+alter table orders enable row level security;
+
+create policy own_orders on orders
+  using (user_id = current_setting('app.user_id')::uuid);
+```
+
+後端在 transaction 裡用 `set local app.user_id = ...` 帶入。這個值必須由程式從 session 取，不能來自模型的輸出。Supabase 的做法類似，policy 裡用 `auth.uid()`，值來自使用者的 JWT。
+
+有兩個會讓 policy 失效的情況要記：
+
+- PostgreSQL 的 table owner 預設不受 row-level security 限制，除非對那張表下 `force row level security`。superuser 和帶有 `BYPASSRLS` 屬性的角色一律不受限制。
+- Supabase 的 `service_role` 金鑰，新版叫 secret key，就是帶有 `BYPASSRLS` 的角色。給 LLM 的工具背後如果用這把金鑰，寫好的 policy 全部不生效。
+
+## 延伸閱讀
+
+- Debenedetti 等人, [AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents](https://arxiv.org/abs/2406.13352)，NeurIPS 2024。一個評測環境，agent 在不可信的資料上使用工具，用環境狀態來判定攻擊有沒有成功。想自己做實驗比較防禦，可以參考它的設計。
+- Hines 等人, [Defending Against Indirect Prompt Injection Attacks With Spotlighting](https://arxiv.org/abs/2403.14720)，2024。把外部內容標記出來讓模型分得清來源，有分隔、加標記、編碼三種做法。這是在 prompt 那一層能做到的程度，適合跟下面兩篇對照著讀。
+- Debenedetti 等人, [Defeating Prompt Injections by Design](https://arxiv.org/abs/2503.18813)，2025。提出 CaMeL。它先從可信的使用者請求抽出控制流程和資料流程，讓不可信的資料影響不了程式要做什麼，再用 capability 限制資料能流到哪裡。不改模型，靠模型外面的系統設計來保證。
+- Beurer-Kellner 等人, [Design Patterns for Securing LLM Agents against Prompt Injections](https://arxiv.org/abs/2506.08837)，2025。整理幾種設計模式。共同原則是 agent 一旦讀進不可信的輸入，就要受到限制，讓那段輸入觸發不了有後果的動作。
+- PostgreSQL, [Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)
+- Supabase, [Row Level Security](https://supabase.com/docs/guides/database/row-level-security) 和 [API keys](https://supabase.com/docs/guides/api/api-keys)

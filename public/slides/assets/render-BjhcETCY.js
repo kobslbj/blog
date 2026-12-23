@@ -1,0 +1,7 @@
+import{A as e,B as t,D as n,E as r,M as i,N as a,O as o,P as s,R as c,V as l,j as u,k as d,z as f}from"./index-DoBQVWye.js";var p=l(t(),1),m=l(f(),1),h=c(),g=15e3,_=100;async function v(t,c){let l=t.default??[],f=document.createElement(`div`);f.className=c,f.setAttribute(`aria-hidden`,`true`),Object.assign(f.style,{position:`fixed`,left:`-99999px`,top:`0`,pointerEvents:`none`}),document.body.appendChild(f);let v=document.createElement(`style`);v.textContent=`.${c} *, .${c} *::before, .${c} *::after {
+    animation-delay: -1s !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: forwards !important;
+    transition: none !important;
+  }`,document.head.appendChild(v);let y=t.design?i(t.design):null,b=[],x=[],S=()=>{for(let e of b)e.unmount();f.remove(),v.remove()};try{for(let t=0;t<l.length;t++){let n=l[t];if(!n)continue;let r=document.createElement(`div`);if(r.setAttribute(`data-osd-canvas`,``),r.style.width=`${u}px`,r.style.height=`${e}px`,r.style.overflow=`hidden`,r.style.background=y?.[`--osd-bg`]??`#fff`,y)for(let[e,t]of Object.entries(y))r.style.setProperty(e,t);f.appendChild(r),x.push(r);let i=h.createRoot(r);b.push(i),m.flushSync(()=>{i.render(p.createElement(d,{index:t,total:l.length},p.createElement(n)))})}await a(),await o();let t=performance.now()+g;for(;performance.now()<t&&!x.every(e=>r(e));)await s(_);await n(f),await o()}catch(e){throw S(),e}return{container:f,frames:x,dispose:S}}export{v as mountDeckOffscreen};
