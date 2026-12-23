@@ -10,9 +10,11 @@ const nextConfig: NextConfig = {
 	async redirects() {
 		return [{ source: "/read", destination: "/resources", permanent: true }];
 	},
-	// PostHog reverse proxy: events go to /ingest on our own domain so tracking blockers don't drop them.
+	// Slide deck routes, then the PostHog reverse proxy: events go to /ingest on our own domain so tracking blockers don't drop them.
 	async rewrites() {
 		return [
+			// The slide decks in public/slides are a single-page app (built with open-slide); its routes all load one index.html.
+			{ source: "/slides/s/:path*", destination: "/slides/index.html" },
 			{
 				source: "/ingest/static/:path*",
 				destination: "https://us-assets.i.posthog.com/static/:path*",

@@ -8,6 +8,8 @@ import React, { type ComponentPropsWithoutRef, type ReactNode } from "react";
 import remarkCjkFriendly from "remark-cjk-friendly";
 import remarkGfm from "remark-gfm";
 import { highlight } from "sugar-high";
+import { DefenseLayers } from "./viz/defense-layers";
+import { FlowStepper } from "./viz/flow-stepper";
 
 type TableData = {
 	headers: ReactNode[];
@@ -51,6 +53,21 @@ function CustomLink({ href = "", ...props }: ComponentPropsWithoutRef<"a">) {
 
 function RoundedImage(props: ImageProps) {
 	return <Image className="rounded-lg" {...props} />;
+}
+
+/** A slide deck from public/slides (built with open-slide), shown as a 16:9 player. */
+function Slides({ id, title = "簡報" }: { id: string; title?: string }) {
+	return (
+		<div className="relative my-6 aspect-video w-full overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
+			<iframe
+				className="absolute inset-0 m-0! h-full w-full"
+				src={`/slides/s/${id}/embed`}
+				title={title}
+				loading="lazy"
+				allowFullScreen
+			/>
+		</div>
+	);
 }
 
 function YouTube({
@@ -150,6 +167,9 @@ export const mdxComponents: MDXComponents = {
 	code: Code,
 	Table,
 	YouTube,
+	FlowStepper,
+	DefenseLayers,
+	Slides,
 };
 
 // `**強調**` next to CJK punctuation (「」！，。) is not valid CommonMark emphasis without this plugin.
