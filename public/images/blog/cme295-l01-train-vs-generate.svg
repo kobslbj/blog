@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+    }
+  </style>
+<defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+<rect class="bg" width="800" height="560" rx="12"/>
+<text class="t" x="40" y="40" text-anchor="start" font-size="16" font-weight="700">訓練：decoder 跑 1 次</text>
+<text class="m" x="760" y="40" text-anchor="end" font-size="13">前面的字是正確答案，一開始就給了</text>
+<text class="m" x="40" y="85" text-anchor="start" font-size="13">輸入</text>
+<text class="m" x="40" y="154" text-anchor="start" font-size="13">Decoder</text>
+<text class="m" x="40" y="223" text-anchor="start" font-size="13">要猜的字</text>
+<rect class="boxa" x="190" y="128" width="540" height="42" rx="6"/>
+<text class="t" x="460" y="154" text-anchor="middle" font-size="14" font-weight="700">三個位置一起算</text>
+<rect class="box" x="200" y="62" width="100" height="36" rx="6"/>
+<text class="t" x="250.0" y="85.0" text-anchor="middle" font-size="15" font-weight="700">（開始）</text>
+<rect class="box" x="200" y="200" width="100" height="36" rx="6"/>
+<text class="t" x="250.0" y="223.0" text-anchor="middle" font-size="15" font-weight="700">馬刺</text>
+<path class="ln" d="M250,98 L250,124" marker-end="url(#a)"/>
+<path class="ln" d="M250,170 L250,196" marker-end="url(#a)"/>
+<rect class="box" x="410" y="62" width="100" height="36" rx="6"/>
+<text class="t" x="460.0" y="85.0" text-anchor="middle" font-size="15" font-weight="700">馬刺</text>
+<rect class="box" x="410" y="200" width="100" height="36" rx="6"/>
+<text class="t" x="460.0" y="223.0" text-anchor="middle" font-size="15" font-weight="700">擊敗</text>
+<path class="ln" d="M460,98 L460,124" marker-end="url(#a)"/>
+<path class="ln" d="M460,170 L460,196" marker-end="url(#a)"/>
+<rect class="box" x="620" y="62" width="100" height="36" rx="6"/>
+<text class="t" x="670.0" y="85.0" text-anchor="middle" font-size="15" font-weight="700">擊敗</text>
+<rect class="box" x="620" y="200" width="100" height="36" rx="6"/>
+<text class="t" x="670.0" y="223.0" text-anchor="middle" font-size="15" font-weight="700">尼克</text>
+<path class="ln" d="M670,98 L670,124" marker-end="url(#a)"/>
+<path class="ln" d="M670,170 L670,196" marker-end="url(#a)"/>
+<path class="bd" d="M40,268 L760,268"/>
+<text class="t" x="40" y="310" text-anchor="start" font-size="16" font-weight="700">生成：decoder 跑 3 次</text>
+<text class="m" x="760" y="310" text-anchor="end" font-size="13">前面的字是模型自己剛寫出來的</text>
+<text class="m" x="40" y="361" text-anchor="start" font-size="13">新加入的字</text>
+<text class="m" x="40" y="430" text-anchor="start" font-size="13">Decoder</text>
+<text class="m" x="40" y="499" text-anchor="start" font-size="13">寫出的字</text>
+<rect class="box" x="200" y="338" width="100" height="36" rx="6"/>
+<text class="t" x="250.0" y="361.0" text-anchor="middle" font-size="15" font-weight="700">（開始）</text>
+<rect class="boxa" x="200" y="404" width="100" height="42" rx="6"/>
+<text class="t" x="250.0" y="430.0" text-anchor="middle" font-size="15" font-weight="700">第 1 次</text>
+<rect class="box" x="200" y="476" width="100" height="36" rx="6"/>
+<text class="t" x="250.0" y="499.0" text-anchor="middle" font-size="15" font-weight="700">馬刺</text>
+<path class="ln" d="M250,374 L250,400" marker-end="url(#a)"/>
+<path class="ln" d="M250,446 L250,472" marker-end="url(#a)"/>
+<path class="ld" d="M300,494 L355,494 L355,356 L406,356" marker-end="url(#a)"/>
+<rect class="box" x="410" y="338" width="100" height="36" rx="6"/>
+<text class="t" x="460.0" y="361.0" text-anchor="middle" font-size="15" font-weight="700">馬刺</text>
+<rect class="boxa" x="410" y="404" width="100" height="42" rx="6"/>
+<text class="t" x="460.0" y="430.0" text-anchor="middle" font-size="15" font-weight="700">第 2 次</text>
+<rect class="box" x="410" y="476" width="100" height="36" rx="6"/>
+<text class="t" x="460.0" y="499.0" text-anchor="middle" font-size="15" font-weight="700">擊敗</text>
+<path class="ln" d="M460,374 L460,400" marker-end="url(#a)"/>
+<path class="ln" d="M460,446 L460,472" marker-end="url(#a)"/>
+<path class="ld" d="M510,494 L565,494 L565,356 L616,356" marker-end="url(#a)"/>
+<rect class="box" x="620" y="338" width="100" height="36" rx="6"/>
+<text class="t" x="670.0" y="361.0" text-anchor="middle" font-size="15" font-weight="700">擊敗</text>
+<rect class="boxa" x="620" y="404" width="100" height="42" rx="6"/>
+<text class="t" x="670.0" y="430.0" text-anchor="middle" font-size="15" font-weight="700">第 3 次</text>
+<rect class="box" x="620" y="476" width="100" height="36" rx="6"/>
+<text class="t" x="670.0" y="499.0" text-anchor="middle" font-size="15" font-weight="700">尼克</text>
+<path class="ln" d="M670,374 L670,400" marker-end="url(#a)"/>
+<path class="ln" d="M670,446 L670,472" marker-end="url(#a)"/>
+<text class="m" x="460" y="542" text-anchor="middle" font-size="13">虛線：寫出來的字，要等它出現才能放進下一次</text>
+</svg>

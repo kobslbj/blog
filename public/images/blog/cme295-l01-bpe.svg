@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+    }
+  </style>
+<defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+<rect class="bg" width="800" height="430" rx="12"/>
+<text class="m" x="190" y="40" text-anchor="start" font-size="13">hug（10 次）</text>
+<text class="m" x="400" y="40" text-anchor="start" font-size="13">pug（5 次）</text>
+<text class="m" x="600" y="40" text-anchor="start" font-size="13">hugs（5 次）</text>
+<text class="t" x="40" y="81" text-anchor="start" font-size="14" font-weight="700">一開始</text>
+<rect class="box" x="190" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="206.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">h</text>
+<rect class="box" x="228" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="244.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">u</text>
+<rect class="box" x="266" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="282.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">g</text>
+<rect class="box" x="400" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="416.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">p</text>
+<rect class="box" x="438" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="454.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">u</text>
+<rect class="box" x="476" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="492.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">g</text>
+<rect class="box" x="600" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="616.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">h</text>
+<rect class="box" x="638" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="654.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">u</text>
+<rect class="box" x="676" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="692.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">g</text>
+<rect class="box" x="714" y="58" width="32" height="36" rx="6"/>
+<text class="t" x="730.0" y="81.0" text-anchor="middle" font-size="15" font-weight="700">s</text>
+<path class="ln" d="M206,102 L206,150" marker-end="url(#a)"/>
+<text class="m" x="222" y="131" text-anchor="start" font-size="13">u 和 g 一起出現 20 次，最多，先合併</text>
+<text class="t" x="40" y="181" text-anchor="start" font-size="14" font-weight="700">合併 1 次</text>
+<rect class="box" x="190" y="158" width="32" height="36" rx="6"/>
+<text class="t" x="206.0" y="181.0" text-anchor="middle" font-size="15" font-weight="700">h</text>
+<rect class="boxa" x="228" y="158" width="52" height="36" rx="6"/>
+<text class="t" x="254.0" y="181.0" text-anchor="middle" font-size="15" font-weight="700">ug</text>
+<rect class="box" x="400" y="158" width="32" height="36" rx="6"/>
+<text class="t" x="416.0" y="181.0" text-anchor="middle" font-size="15" font-weight="700">p</text>
+<rect class="boxa" x="438" y="158" width="52" height="36" rx="6"/>
+<text class="t" x="464.0" y="181.0" text-anchor="middle" font-size="15" font-weight="700">ug</text>
+<rect class="box" x="600" y="158" width="32" height="36" rx="6"/>
+<text class="t" x="616.0" y="181.0" text-anchor="middle" font-size="15" font-weight="700">h</text>
+<rect class="boxa" x="638" y="158" width="52" height="36" rx="6"/>
+<text class="t" x="664.0" y="181.0" text-anchor="middle" font-size="15" font-weight="700">ug</text>
+<rect class="box" x="696" y="158" width="32" height="36" rx="6"/>
+<text class="t" x="712.0" y="181.0" text-anchor="middle" font-size="15" font-weight="700">s</text>
+<path class="ln" d="M206,202 L206,250" marker-end="url(#a)"/>
+<text class="m" x="222" y="231" text-anchor="start" font-size="13">h 和 ug 一起出現 15 次，換它們合併</text>
+<text class="t" x="40" y="281" text-anchor="start" font-size="14" font-weight="700">合併 2 次</text>
+<rect class="boxa" x="190" y="258" width="72" height="36" rx="6"/>
+<text class="t" x="226.0" y="281.0" text-anchor="middle" font-size="15" font-weight="700">hug</text>
+<rect class="box" x="400" y="258" width="32" height="36" rx="6"/>
+<text class="t" x="416.0" y="281.0" text-anchor="middle" font-size="15" font-weight="700">p</text>
+<rect class="box" x="438" y="258" width="52" height="36" rx="6"/>
+<text class="t" x="464.0" y="281.0" text-anchor="middle" font-size="15" font-weight="700">ug</text>
+<rect class="boxa" x="600" y="258" width="72" height="36" rx="6"/>
+<text class="t" x="636.0" y="281.0" text-anchor="middle" font-size="15" font-weight="700">hug</text>
+<rect class="box" x="678" y="258" width="32" height="36" rx="6"/>
+<text class="t" x="694.0" y="281.0" text-anchor="middle" font-size="15" font-weight="700">s</text>
+<path class="bd" d="M40,322 L760,322"/>
+<text class="t" x="40" y="365" text-anchor="start" font-size="14" font-weight="700">沒看過的 bug</text>
+<rect class="box" x="190" y="342" width="32" height="36" rx="6"/>
+<text class="t" x="206.0" y="365.0" text-anchor="middle" font-size="15" font-weight="700">b</text>
+<rect class="boxa" x="228" y="342" width="52" height="36" rx="6"/>
+<text class="t" x="254.0" y="365.0" text-anchor="middle" font-size="15" font-weight="700">ug</text>
+<text class="t" x="300" y="365" text-anchor="start" font-size="14">假設字典裡也有 b，就能用這兩塊拼出來</text>
+<text class="m" x="760" y="410" text-anchor="end" font-size="12">次數是假設的數字</text>
+</svg>

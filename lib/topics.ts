@@ -22,6 +22,13 @@ export const topics: Topic[] = [
 		series: "CS 329Z: Engineering AI Agents",
 	},
 	{
+		slug: "transformers",
+		label: "Transformers & LLMs",
+		description:
+			"Stanford CME 295: Transformers & Large Language Models 的學習筆記，照課程順序排列。",
+		series: "CME 295: Transformers & LLMs",
+	},
+	{
 		slug: "os",
 		label: "作業系統",
 		description:

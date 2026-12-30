@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+    }
+  </style>
+<defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+<rect class="bg" width="800" height="440" rx="12"/>
+<text class="t" x="40" y="40" text-anchor="start" font-size="15" font-weight="700">新的筆記 = 上一份 × 0.5 + 這個字</text>
+<rect class="boxa" x="90" y="92" width="120" height="56" rx="6"/>
+<text class="t" x="150.0" y="125.0" text-anchor="middle" font-size="20" font-weight="700">2</text>
+<text class="m" x="150" y="82" text-anchor="middle" font-size="12">第 1 份筆記</text>
+<rect class="box" x="115" y="196" width="70" height="38" rx="6"/>
+<text class="t" x="150.0" y="220.0" text-anchor="middle" font-size="15" font-weight="700">2</text>
+<text class="m" x="195" y="220" text-anchor="start" font-size="12">第 1 個字</text>
+<path class="ln" d="M150,196 L150,152" marker-end="url(#a)"/>
+<rect class="boxa" x="120" y="352" width="60" height="48"/>
+<text class="t" x="150" y="344" text-anchor="middle" font-size="14" font-weight="700">2</text>
+<rect class="boxa" x="340" y="92" width="120" height="56" rx="6"/>
+<text class="t" x="400.0" y="125.0" text-anchor="middle" font-size="20" font-weight="700">5</text>
+<text class="m" x="400" y="82" text-anchor="middle" font-size="12">第 2 份筆記</text>
+<rect class="box" x="365" y="196" width="70" height="38" rx="6"/>
+<text class="t" x="400.0" y="220.0" text-anchor="middle" font-size="15" font-weight="700">4</text>
+<text class="m" x="445" y="220" text-anchor="start" font-size="12">第 2 個字</text>
+<path class="ln" d="M400,196 L400,152" marker-end="url(#a)"/>
+<rect class="boxa" x="370" y="376" width="60" height="24"/>
+<text class="t" x="400" y="368" text-anchor="middle" font-size="14" font-weight="700">1</text>
+<rect class="boxa" x="590" y="92" width="120" height="56" rx="6"/>
+<text class="t" x="650.0" y="125.0" text-anchor="middle" font-size="20" font-weight="700">8.5</text>
+<text class="m" x="650" y="82" text-anchor="middle" font-size="12">第 3 份筆記</text>
+<rect class="box" x="615" y="196" width="70" height="38" rx="6"/>
+<text class="t" x="650.0" y="220.0" text-anchor="middle" font-size="15" font-weight="700">6</text>
+<text class="m" x="695" y="220" text-anchor="start" font-size="12">第 3 個字</text>
+<path class="ln" d="M650,196 L650,152" marker-end="url(#a)"/>
+<rect class="boxa" x="620" y="388.0" width="60" height="12.0"/>
+<text class="t" x="650" y="380.0" text-anchor="middle" font-size="14" font-weight="700">0.5</text>
+<path class="ln" d="M210,120 L336,120" marker-end="url(#a)"/>
+<text class="t" x="275.0" y="110" text-anchor="middle" font-size="13">× 0.5</text>
+<path class="ln" d="M460,120 L586,120" marker-end="url(#a)"/>
+<text class="t" x="525.0" y="110" text-anchor="middle" font-size="13">× 0.5</text>
+<path class="bd" d="M40,284 L760,284"/>
+<text class="t" x="40" y="312" text-anchor="start" font-size="14" font-weight="700">第一個字的 2，在每份筆記裡還剩多少</text>
+<path class="ln" d="M90,400 L710,400"/>
+<text class="m" x="400" y="264" text-anchor="middle" font-size="13">要等前一份筆記算完，才能算下一份</text>
+</svg>

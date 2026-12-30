@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+    }
+  </style>
+<defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+<rect class="bg" width="800" height="450" rx="12"/>
+<text class="t" x="210" y="40" text-anchor="middle" font-size="16" font-weight="700">Encoder：讀題目</text>
+<text class="t" x="590" y="40" text-anchor="middle" font-size="16" font-weight="700">Decoder：寫答案</text>
+<rect class="box" x="65" y="370" width="90" height="36" rx="6"/>
+<text class="t" x="110.0" y="393.0" text-anchor="middle" font-size="15" font-weight="700">Spurs</text>
+<path class="ln" d="M110,370 L110,306" marker-end="url(#a)"/>
+<rect class="box" x="165" y="370" width="90" height="36" rx="6"/>
+<text class="t" x="210.0" y="393.0" text-anchor="middle" font-size="15" font-weight="700">beat</text>
+<path class="ln" d="M210,370 L210,306" marker-end="url(#a)"/>
+<rect class="box" x="265" y="370" width="90" height="36" rx="6"/>
+<text class="t" x="310.0" y="393.0" text-anchor="middle" font-size="15" font-weight="700">Knicks</text>
+<path class="ln" d="M310,370 L310,306" marker-end="url(#a)"/>
+<rect class="box" x="65" y="176" width="290" height="126" rx="8"/>
+<text class="t" x="210" y="234" text-anchor="middle" font-size="14" font-weight="700">整句一起看</text>
+<text class="m" x="210" y="258" text-anchor="middle" font-size="12">題目本來就都有了，不用遮罩</text>
+<text class="m" x="210" y="430" text-anchor="middle" font-size="12">英文原句</text>
+<rect class="box" x="480" y="370" width="100" height="36" rx="6"/>
+<text class="t" x="530.0" y="393.0" text-anchor="middle" font-size="15" font-weight="700">（開始）</text>
+<path class="ln" d="M530,370 L530,346" marker-end="url(#a)"/>
+<rect class="box" x="600" y="370" width="100" height="36" rx="6"/>
+<text class="t" x="650.0" y="393.0" text-anchor="middle" font-size="15" font-weight="700">馬刺</text>
+<path class="ln" d="M650,370 L650,346" marker-end="url(#a)"/>
+<text class="m" x="590" y="430" text-anchor="middle" font-size="12">目前寫到的字</text>
+<rect class="box" x="460" y="292" width="260" height="50" rx="8"/>
+<text class="t" x="590" y="313" text-anchor="middle" font-size="14" font-weight="700">Self-attention</text>
+<text class="m" x="590" y="331" text-anchor="middle" font-size="12">有遮罩，只看自己和前面的字</text>
+<rect class="boxa" x="460" y="200" width="260" height="50" rx="8"/>
+<text class="t" x="590" y="221" text-anchor="middle" font-size="14" font-weight="700">Cross-attention</text>
+<text class="m" x="590" y="239" text-anchor="middle" font-size="12">回頭查英文原句</text>
+<path class="ln" d="M590,292 L590,254" marker-end="url(#a)"/>
+<text class="t" x="604" y="278" text-anchor="start" font-size="16" font-weight="700">Q</text>
+<path class="ln" d="M355,225 L456,225" marker-end="url(#a)"/>
+<text class="t" x="405" y="214" text-anchor="middle" font-size="16" font-weight="700">K、V</text>
+<rect class="box" x="460" y="130" width="260" height="40" rx="8"/>
+<text class="t" x="590" y="155" text-anchor="middle" font-size="14" font-weight="700">FFN：各自消化</text>
+<path class="ln" d="M590,200 L590,174" marker-end="url(#a)"/>
+<path class="ln" d="M590,130 L590,104" marker-end="url(#a)"/>
+<rect class="box" x="540" y="64" width="100" height="36" rx="6"/>
+<text class="t" x="590.0" y="87.0" text-anchor="middle" font-size="15" font-weight="700">擊敗</text>
+<text class="m" x="654" y="87" text-anchor="start" font-size="12">下一個字</text>
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+  <style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+    }
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="ah" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="800" height="480" rx="12"/>
+  <text class="t" x="40" y="42" text-anchor="start" font-size="15" font-weight="700">「小明在圖書館把書看完」：「看完」想知道誰看的、看了什麼</text>
+  <text class="m" x="40" y="66" text-anchor="start" font-size="13">V 向量：小明 [10, 0]，書 [0, 10]</text>
+  <text class="t" x="40" y="112" text-anchor="start" font-size="15" font-weight="700">只看一次</text>
+  <rect class="box" x="40" y="126" width="210" height="64" rx="8"/>
+  <text class="t" x="145" y="153" text-anchor="middle" font-size="13">小明 0.5 × [10, 0]</text>
+  <text class="t" x="145" y="174" text-anchor="middle" font-size="13">書 0.5 × [0, 10]</text>
+  <path class="ln" d="M250,158 L306,158" marker-end="url(#a)"/>
+  <rect class="boxr" x="310" y="126" width="110" height="64" rx="8"/>
+  <text class="t" x="365" y="163" text-anchor="middle" font-size="15" font-weight="700">[5, 5]</text>
+  <text class="r" x="438" y="163" text-anchor="start" font-size="13" font-weight="700">誰和什麼混在一起</text>
+  <path class="bd" d="M40,218 L760,218"/>
+  <text class="t" x="40" y="252" text-anchor="start" font-size="15" font-weight="700">分成兩個 head</text>
+  <text class="m" x="40" y="274" text-anchor="start" font-size="12" font-weight="700">Head 1</text>
+  <rect class="box" x="40" y="282" width="210" height="64" rx="8"/>
+  <text class="t" x="145" y="309" text-anchor="middle" font-size="13">小明 0.9 × [10, 0]</text>
+  <text class="t" x="145" y="330" text-anchor="middle" font-size="13">書 0.1 × [0, 10]</text>
+  <path class="ln" d="M250,314 L306,314" marker-end="url(#a)"/>
+  <rect class="boxa" x="310" y="282" width="110" height="64" rx="8"/>
+  <text class="t" x="365" y="319" text-anchor="middle" font-size="15" font-weight="700">[9, 1]</text>
+  <path class="ln" d="M420,314 L476,314" marker-end="url(#a)"/>
+  <text class="m" x="40" y="368" text-anchor="start" font-size="12" font-weight="700">Head 2</text>
+  <rect class="box" x="40" y="376" width="210" height="64" rx="8"/>
+  <text class="t" x="145" y="403" text-anchor="middle" font-size="13">小明 0.1 × [10, 0]</text>
+  <text class="t" x="145" y="424" text-anchor="middle" font-size="13">書 0.9 × [0, 10]</text>
+  <path class="ln" d="M250,408 L306,408" marker-end="url(#a)"/>
+  <rect class="boxa" x="310" y="376" width="110" height="64" rx="8"/>
+  <text class="t" x="365" y="413" text-anchor="middle" font-size="15" font-weight="700">[1, 9]</text>
+  <path class="ln" d="M420,408 L476,408" marker-end="url(#a)"/>
+  <rect class="boxa" x="480" y="282" width="130" height="158" rx="8"/>
+  <text class="t" x="545" y="358" text-anchor="middle" font-size="15" font-weight="700">[9, 1, 1, 9]</text>
+  <text class="m" x="545" y="380" text-anchor="middle" font-size="12">接起來</text>
+  <path class="ln" d="M610,361 L666,361" marker-end="url(#a)"/>
+  <rect class="box" x="670" y="321" width="90" height="80" rx="8"/>
+  <text class="t" x="715" y="357" text-anchor="middle" font-size="17" font-weight="700">W<tspan dy="-6" font-size="12">O</tspan></text>
+  <text class="m" x="715" y="380" text-anchor="middle" font-size="12">整合</text>
+  <text class="m" x="760" y="464" text-anchor="end" font-size="12">比例和向量是假設的數字</text>
+</svg>

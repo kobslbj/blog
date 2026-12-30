@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+  <style>
+    .bg{fill:#ffffff}
+    .box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+    .boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}
+    .boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+    .t{fill:#171717}
+    .m{fill:#525252}
+    .r{fill:#dc2626}
+    .ln{stroke:#525252;stroke-width:1.8;fill:none}
+    .ld{stroke:#525252;stroke-width:1.5;fill:none;stroke-dasharray:6 5}
+    .bd{stroke:#737373;stroke-width:1.5;stroke-dasharray:6 5}
+    .ah{fill:#525252}
+    .cv{stroke:#3b82f6;stroke-width:2.2;fill:none;stroke-linejoin:round}
+    .dot{fill:#3b82f6}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0a0a0a}
+      .box{fill:#0a0a0a;stroke:#525252}
+      .boxa{fill:#172554;stroke:#60a5fa}
+      .boxr{fill:#450a0a;stroke:#f87171}
+      .t{fill:#f5f5f5}
+      .m{fill:#a3a3a3}
+      .r{fill:#f87171}
+      .ln{stroke:#d4d4d4}
+      .ld{stroke:#d4d4d4}
+      .bd{stroke:#a3a3a3}
+      .ah{fill:#d4d4d4}
+      .cv{stroke:#60a5fa}
+      .dot{fill:#60a5fa}
+    }
+  </style>
+  <rect class="bg" width="800" height="500" rx="12"/>
+  <rect class="box" x="40" y="52" width="720" height="164" rx="8"/>
+  <text class="t" x="330" y="40" text-anchor="middle" font-size="15" font-weight="700">快的波：每 4 個位置重複</text>
+  <text class="m" x="74" y="84" text-anchor="end" font-size="12">1</text>
+  <text class="m" x="74" y="144" text-anchor="end" font-size="12">0</text>
+  <text class="m" x="74" y="204" text-anchor="end" font-size="12">−1</text>
+  <path class="box" d="M90,140 L730,140"/>
+  <rect class="box" x="40" y="272" width="720" height="164" rx="8"/>
+  <text class="t" x="330" y="260" text-anchor="middle" font-size="15" font-weight="700">慢的波：每 16 個位置重複</text>
+  <text class="m" x="74" y="304" text-anchor="end" font-size="12">1</text>
+  <text class="m" x="74" y="364" text-anchor="end" font-size="12">0</text>
+  <text class="m" x="74" y="424" text-anchor="end" font-size="12">−1</text>
+  <path class="box" d="M90,360 L730,360"/>
+  <path class="ld" d="M170,52 L170,436"/>
+  <path class="ld" d="M490,52 L490,436"/>
+  <path class="cv" d="M90,140.00 L94,135.29 L98,130.61 L102,125.99 L106,121.46 L110,117.04 L114,112.76 L118,108.65 L122,104.73 L126,101.03 L130,97.57 L134,94.38 L138,91.46 L142,88.84 L146,86.54 L150,84.57 L154,82.94 L158,81.66 L162,80.74 L166,80.18 L170,80.00 L174,80.18 L178,80.74 L182,81.66 L186,82.94 L190,84.57 L194,86.54 L198,88.84 L202,91.46 L206,94.38 L210,97.57 L214,101.03 L218,104.73 L222,108.65 L226,112.76 L230,117.04 L234,121.46 L238,125.99 L242,130.61 L246,135.29 L250,140.00 L254,144.71 L258,149.39 L262,154.01 L266,158.54 L270,162.96 L274,167.24 L278,171.35 L282,175.27 L286,178.97 L290,182.43 L294,185.62 L298,188.54 L302,191.16 L306,193.46 L310,195.43 L314,197.06 L318,198.34 L322,199.26 L326,199.82 L330,200.00 L334,199.82 L338,199.26 L342,198.34 L346,197.06 L350,195.43 L354,193.46 L358,191.16 L362,188.54 L366,185.62 L370,182.43 L374,178.97 L378,175.27 L382,171.35 L386,167.24 L390,162.96 L394,158.54 L398,154.01 L402,149.39 L406,144.71 L410,140.00 L414,135.29 L418,130.61 L422,125.99 L426,121.46 L430,117.04 L434,112.76 L438,108.65 L442,104.73 L446,101.03 L450,97.57 L454,94.38 L458,91.46 L462,88.84 L466,86.54 L470,84.57 L474,82.94 L478,81.66 L482,80.74 L486,80.18 L490,80.00 L494,80.18 L498,80.74 L502,81.66 L506,82.94 L510,84.57 L514,86.54 L518,88.84 L522,91.46 L526,94.38 L530,97.57 L534,101.03 L538,104.73 L542,108.65 L546,112.76 L550,117.04 L554,121.46 L558,125.99 L562,130.61 L566,135.29 L570,140.00 L574,144.71 L578,149.39 L582,154.01 L586,158.54 L590,162.96 L594,167.24 L598,171.35 L602,175.27 L606,178.97 L610,182.43 L614,185.62 L618,188.54 L622,191.16 L626,193.46 L630,195.43 L634,197.06 L638,198.34 L642,199.26 L646,199.82 L650,200.00 L654,199.82 L658,199.26 L662,198.34 L666,197.06 L670,195.43 L674,193.46 L678,191.16 L682,188.54 L686,185.62 L690,182.43 L694,178.97 L698,175.27 L702,171.35 L706,167.24 L710,162.96 L714,158.54 L718,154.01 L722,149.39 L726,144.71 L730,140.00"/>
+  <circle class="dot" cx="170" cy="80.00" r="5"/>
+  <text class="t" x="180" y="72.0" text-anchor="start" font-size="13" font-weight="700">1</text>
+  <circle class="dot" cx="490" cy="80.00" r="5"/>
+  <text class="t" x="500" y="72.0" text-anchor="start" font-size="13" font-weight="700">1</text>
+  <path class="cv" d="M90,360.00 L94,358.82 L98,357.64 L102,356.47 L106,355.29 L110,354.12 L114,352.95 L118,351.78 L122,350.61 L126,349.45 L130,348.29 L134,347.14 L138,345.99 L142,344.85 L146,343.71 L150,342.58 L154,341.46 L158,340.34 L162,339.23 L166,338.13 L170,337.04 L174,335.96 L178,334.88 L182,333.82 L186,332.76 L190,331.72 L194,330.68 L198,329.66 L202,328.65 L206,327.65 L210,326.67 L214,325.69 L218,324.73 L222,323.79 L226,322.85 L230,321.94 L234,321.03 L238,320.14 L242,319.27 L246,318.41 L250,317.57 L254,316.75 L258,315.94 L262,315.15 L266,314.38 L270,313.62 L274,312.88 L278,312.16 L282,311.46 L286,310.78 L290,310.11 L294,309.47 L298,308.84 L302,308.24 L306,307.65 L310,307.08 L314,306.54 L318,306.02 L322,305.51 L326,305.03 L330,304.57 L334,304.13 L338,303.71 L342,303.31 L346,302.94 L350,302.58 L354,302.25 L358,301.94 L362,301.66 L366,301.39 L370,301.15 L374,300.93 L378,300.74 L382,300.57 L386,300.42 L390,300.29 L394,300.18 L398,300.10 L402,300.05 L406,300.01 L410,300.00 L414,300.01 L418,300.05 L422,300.10 L426,300.18 L430,300.29 L434,300.42 L438,300.57 L442,300.74 L446,300.93 L450,301.15 L454,301.39 L458,301.66 L462,301.94 L466,302.25 L470,302.58 L474,302.94 L478,303.31 L482,303.71 L486,304.13 L490,304.57 L494,305.03 L498,305.51 L502,306.02 L506,306.54 L510,307.08 L514,307.65 L518,308.24 L522,308.84 L526,309.47 L530,310.11 L534,310.78 L538,311.46 L542,312.16 L546,312.88 L550,313.62 L554,314.38 L558,315.15 L562,315.94 L566,316.75 L570,317.57 L574,318.41 L578,319.27 L582,320.14 L586,321.03 L590,321.94 L594,322.85 L598,323.79 L602,324.73 L606,325.69 L610,326.67 L614,327.65 L618,328.65 L622,329.66 L626,330.68 L630,331.72 L634,332.76 L638,333.82 L642,334.88 L646,335.96 L650,337.04 L654,338.13 L658,339.23 L662,340.34 L666,341.46 L670,342.58 L674,343.71 L678,344.85 L682,345.99 L686,347.14 L690,348.29 L694,349.45 L698,350.61 L702,351.78 L706,352.95 L710,354.12 L714,355.29 L718,356.47 L722,357.64 L726,358.82 L730,360.00"/>
+  <circle class="dot" cx="170" cy="337.04" r="5"/>
+  <text class="t" x="160" y="329.0" text-anchor="end" font-size="13" font-weight="700">0.38</text>
+  <circle class="dot" cx="490" cy="304.57" r="5"/>
+  <text class="t" x="500" y="296.6" text-anchor="start" font-size="13" font-weight="700">0.92</text>
+  <text class="r" x="330" y="110" text-anchor="middle" font-size="13" font-weight="700">一樣，分不出來</text>
+  <text class="t" x="330" y="396" text-anchor="middle" font-size="13" font-weight="700">不一樣，分得出來</text>
+  <text class="m" x="90" y="456" text-anchor="middle" font-size="12">0</text>
+  <text class="t" x="170" y="456" text-anchor="middle" font-size="13" font-weight="700">1</text>
+  <text class="m" x="250" y="456" text-anchor="middle" font-size="12">2</text>
+  <text class="m" x="330" y="456" text-anchor="middle" font-size="12">3</text>
+  <text class="m" x="410" y="456" text-anchor="middle" font-size="12">4</text>
+  <text class="t" x="490" y="456" text-anchor="middle" font-size="13" font-weight="700">5</text>
+  <text class="m" x="570" y="456" text-anchor="middle" font-size="12">6</text>
+  <text class="m" x="650" y="456" text-anchor="middle" font-size="12">7</text>
+  <text class="m" x="730" y="456" text-anchor="middle" font-size="12">8</text>
+  <text class="m" x="410" y="480" text-anchor="middle" font-size="12">字的位置</text>
+</svg>
