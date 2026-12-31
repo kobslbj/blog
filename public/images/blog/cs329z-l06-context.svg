@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 545" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+.bg{fill:#ffffff}.pan{fill:#f5f5f5}.box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+.boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}.boxw{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.boxg{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}.boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+.t{fill:#171717}.m{fill:#525252}.ln{stroke:#525252;stroke-width:1.8;fill:none}.ds{stroke-dasharray:6 5}.ah{fill:#525252}
+@media (prefers-color-scheme: dark){
+.bg{fill:#0a0a0a}.pan{fill:#171717}.box{fill:#0a0a0a;stroke:#525252}
+.boxa{fill:#172554;stroke:#60a5fa}.boxw{fill:#451a03;stroke:#f59e0b}
+.boxg{fill:#052e16;stroke:#4ade80}.boxr{fill:#450a0a;stroke:#f87171}
+.t{fill:#f5f5f5}.m{fill:#a3a3a3}.ln{stroke:#d4d4d4}.ah{fill:#d4d4d4}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="800" height="545" rx="12"/>
+<rect class="pan" x="20" y="16" width="760" height="108" rx="10"/>
+<text class="t" x="36" y="40" text-anchor="start" font-size="14" font-weight="700">Event log</text>
+<text class="m" x="764" y="40" text-anchor="end" font-size="12">完整紀錄，只往後加，不修改</text>
+<rect class="boxg" x="36" y="60" width="56" height="44" rx="8"/>
+<text class="t" x="64.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">任務</text>
+<rect class="boxa" x="100" y="60" width="56" height="44" rx="8"/>
+<text class="t" x="128.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">想法 1</text>
+<rect class="boxw" x="164" y="60" width="130" height="44" rx="8"/>
+<text class="t" x="229.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">工具輸出 1（很長）</text>
+<rect class="boxg" x="302" y="60" width="110" height="44" rx="8"/>
+<text class="t" x="357.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">不准動 payment/</text>
+<rect class="boxa" x="420" y="60" width="56" height="44" rx="8"/>
+<text class="t" x="448.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">想法 2</text>
+<rect class="boxw" x="484" y="60" width="130" height="44" rx="8"/>
+<text class="t" x="549.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">工具輸出 2（很長）</text>
+<rect class="boxa" x="622" y="60" width="56" height="44" rx="8"/>
+<text class="t" x="650.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">想法 3</text>
+<rect class="boxw" x="686" y="60" width="78" height="44" rx="8"/>
+<text class="t" x="725.0" y="87.0" text-anchor="middle" font-size="12" font-weight="700">工具輸出 3</text>
+<path class="ln" d="M400,124 L400,160" marker-end="url(#a)"/>
+<text class="m" x="416" y="147" text-anchor="start" font-size="12">每次呼叫模型前，從紀錄組出這次的輸入</text>
+<rect class="pan" x="20" y="164" width="760" height="108" rx="10"/>
+<text class="t" x="36" y="188" text-anchor="start" font-size="14" font-weight="700">Observation masking</text>
+<text class="m" x="764" y="188" text-anchor="end" font-size="12">程式把舊的工具輸出換成佔位文字</text>
+<rect class="boxg" x="36" y="208" width="56" height="44" rx="8"/>
+<text class="t" x="64.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">任務</text>
+<rect class="boxa" x="100" y="208" width="56" height="44" rx="8"/>
+<text class="t" x="128.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">想法 1</text>
+<rect class="box" x="164" y="208" width="80" height="44" rx="8"/>
+<text class="t" x="204.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">（已省略）</text>
+<rect class="boxg" x="252" y="208" width="110" height="44" rx="8"/>
+<text class="t" x="307.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">不准動 payment/</text>
+<rect class="boxa" x="370" y="208" width="56" height="44" rx="8"/>
+<text class="t" x="398.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">想法 2</text>
+<rect class="box" x="434" y="208" width="80" height="44" rx="8"/>
+<text class="t" x="474.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">（已省略）</text>
+<rect class="boxa" x="522" y="208" width="56" height="44" rx="8"/>
+<text class="t" x="550.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">想法 3</text>
+<rect class="boxw" x="586" y="208" width="78" height="44" rx="8"/>
+<text class="t" x="625.0" y="235.0" text-anchor="middle" font-size="12" font-weight="700">工具輸出 3</text>
+<rect class="pan" x="20" y="288" width="760" height="108" rx="10"/>
+<text class="t" x="36" y="312" text-anchor="start" font-size="14" font-weight="700">Compaction</text>
+<text class="m" x="764" y="312" text-anchor="end" font-size="12">模型把舊的內容寫成一段摘要</text>
+<rect class="boxg" x="36" y="332" width="56" height="44" rx="8"/>
+<text class="t" x="64.0" y="359.0" text-anchor="middle" font-size="12" font-weight="700">任務</text>
+<rect class="boxr" x="100" y="332" width="330" height="44" rx="8"/>
+<text class="t" x="265.0" y="359.0" text-anchor="middle" font-size="12" font-weight="700">摘要（「不准動 payment/」有沒有留下，看模型怎麼寫）</text>
+<rect class="boxa" x="438" y="332" width="56" height="44" rx="8"/>
+<text class="t" x="466.0" y="359.0" text-anchor="middle" font-size="12" font-weight="700">想法 3</text>
+<rect class="boxw" x="502" y="332" width="78" height="44" rx="8"/>
+<text class="t" x="541.0" y="359.0" text-anchor="middle" font-size="12" font-weight="700">工具輸出 3</text>
+<rect class="boxg" x="36" y="420" width="16" height="16" rx="8"/>
+<text class="t" x="44.0" y="433.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="60" y="433" text-anchor="start" font-size="12">使用者的要求</text>
+<rect class="boxa" x="170" y="420" width="16" height="16" rx="8"/>
+<text class="t" x="178.0" y="433.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="194" y="433" text-anchor="start" font-size="12">模型的想法和動作</text>
+<rect class="boxw" x="330" y="420" width="16" height="16" rx="8"/>
+<text class="t" x="338.0" y="433.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="354" y="433" text-anchor="start" font-size="12">工具輸出</text>
+<rect class="boxr" x="430" y="420" width="16" height="16" rx="8"/>
+<text class="t" x="438.0" y="433.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="454" y="433" text-anchor="start" font-size="12">模型寫的摘要</text>
+<text class="t" x="36" y="470" text-anchor="start" font-size="13">這兩種做法改的都是送給模型的輸入，有 event log 的話原文還在。</text>
+<text class="t" x="36" y="494" text-anchor="start" font-size="13">改了前面的內容，從改動的位置開始，後面的 KV cache 都要重算。</text>
+<text class="m" x="36" y="518" text-anchor="start" font-size="12">示意圖。最初的任務原樣保留，做到一半才補充的要求會一起被摘要。</text>
+</svg>

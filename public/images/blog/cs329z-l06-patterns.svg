@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 760" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+.bg{fill:#ffffff}.pan{fill:#f5f5f5}.box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+.boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}.boxw{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.boxg{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}.boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+.t{fill:#171717}.m{fill:#525252}.ln{stroke:#525252;stroke-width:1.8;fill:none}.ds{stroke-dasharray:6 5}.ah{fill:#525252}
+@media (prefers-color-scheme: dark){
+.bg{fill:#0a0a0a}.pan{fill:#171717}.box{fill:#0a0a0a;stroke:#525252}
+.boxa{fill:#172554;stroke:#60a5fa}.boxw{fill:#451a03;stroke:#f59e0b}
+.boxg{fill:#052e16;stroke:#4ade80}.boxr{fill:#450a0a;stroke:#f87171}
+.t{fill:#f5f5f5}.m{fill:#a3a3a3}.ln{stroke:#d4d4d4}.ah{fill:#d4d4d4}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="800" height="760" rx="12"/>
+<rect class="boxa" x="30" y="18" width="16" height="16" rx="8"/>
+<text class="t" x="38.0" y="31.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="54" y="31" text-anchor="start" font-size="12">呼叫模型</text>
+<rect class="boxw" x="130" y="18" width="16" height="16" rx="8"/>
+<text class="t" x="138.0" y="31.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="154" y="31" text-anchor="start" font-size="12">程式</text>
+<text class="m" x="770" y="31" text-anchor="end" font-size="12">右欄：流程怎麼走，由誰決定</text>
+<rect class="pan" x="20" y="50" width="760" height="110" rx="10"/>
+<text class="t" x="36" y="74" text-anchor="start" font-size="14" font-weight="700">Prompt chaining</text>
+<text class="m" x="764" y="74" text-anchor="end" font-size="12">程式寫死</text>
+<rect class="pan" x="20" y="170" width="760" height="130" rx="10"/>
+<text class="t" x="36" y="194" text-anchor="start" font-size="14" font-weight="700">Routing</text>
+<text class="m" x="764" y="194" text-anchor="end" font-size="12">模型選一路</text>
+<rect class="pan" x="20" y="310" width="760" height="130" rx="10"/>
+<text class="t" x="36" y="334" text-anchor="start" font-size="14" font-weight="700">Parallelization</text>
+<text class="m" x="764" y="334" text-anchor="end" font-size="12">程式寫死，每一路都跑</text>
+<rect class="pan" x="20" y="450" width="760" height="130" rx="10"/>
+<text class="t" x="36" y="474" text-anchor="start" font-size="14" font-weight="700">Orchestrator-workers</text>
+<text class="m" x="764" y="474" text-anchor="end" font-size="12">模型看到輸入才決定</text>
+<rect class="pan" x="20" y="590" width="760" height="130" rx="10"/>
+<text class="t" x="36" y="614" text-anchor="start" font-size="14" font-weight="700">Evaluator-optimizer</text>
+<text class="m" x="764" y="614" text-anchor="end" font-size="12">評估結果決定要不要重做</text>
+<rect class="boxa" x="60" y="98" width="120" height="40" rx="8"/>
+<text class="t" x="120.0" y="123.0" text-anchor="middle" font-size="14" font-weight="700">抽出數字</text>
+<rect class="boxw" x="240" y="98" width="120" height="40" rx="8"/>
+<text class="t" x="300.0" y="123.0" text-anchor="middle" font-size="14" font-weight="700">檢查格式</text>
+<rect class="boxa" x="420" y="98" width="120" height="40" rx="8"/>
+<text class="t" x="480.0" y="123.0" text-anchor="middle" font-size="14" font-weight="700">翻成中文</text>
+<rect class="boxa" x="600" y="98" width="120" height="40" rx="8"/>
+<text class="t" x="660.0" y="123.0" text-anchor="middle" font-size="14" font-weight="700">縮成 50 字</text>
+<path class="ln" d="M180,118 L238,118" marker-end="url(#a)"/>
+<path class="ln" d="M360,118 L418,118" marker-end="url(#a)"/>
+<path class="ln" d="M540,118 L598,118" marker-end="url(#a)"/>
+<text class="m" x="389" y="110" text-anchor="middle" font-size="12">通過</text>
+<path class="ln ds" d="M300,138 L300,156" marker-end="url(#a)"/>
+<text class="m" x="312" y="154" text-anchor="start" font-size="12">不合格就停止</text>
+<rect class="boxa" x="100" y="225" width="140" height="40" rx="8"/>
+<text class="t" x="170.0" y="250.0" text-anchor="middle" font-size="14" font-weight="700">判斷難度</text>
+<rect class="boxa" x="440" y="204" width="180" height="34" rx="8"/>
+<text class="t" x="530.0" y="226.0" text-anchor="middle" font-size="14" font-weight="700">小模型</text>
+<rect class="boxa" x="440" y="254" width="180" height="34" rx="8"/>
+<text class="t" x="530.0" y="276.0" text-anchor="middle" font-size="14" font-weight="700">強模型</text>
+<path class="ln" d="M240,245 L438,221" marker-end="url(#a)"/>
+<path class="ln ds" d="M240,245 L438,271" marker-end="url(#a)"/>
+<text class="m" x="690" y="276" text-anchor="middle" font-size="12">這次沒走</text>
+<rect class="boxw" x="60" y="367" width="140" height="40" rx="8"/>
+<text class="t" x="130.0" y="392.0" text-anchor="middle" font-size="14" font-weight="700">拆成固定三份</text>
+<rect class="boxa" x="300" y="344" width="200" height="25" rx="8"/>
+<text class="t" x="400.0" y="361.5" text-anchor="middle" font-size="12" font-weight="700">看營收</text>
+<path class="ln" d="M200,387 L298,356.5" marker-end="url(#a)"/>
+<path class="ln" d="M500,356.5 L598,387" marker-end="url(#a)"/>
+<rect class="boxa" x="300" y="375" width="200" height="25" rx="8"/>
+<text class="t" x="400.0" y="392.5" text-anchor="middle" font-size="12" font-weight="700">看毛利率</text>
+<path class="ln" d="M200,387 L298,387.5" marker-end="url(#a)"/>
+<path class="ln" d="M500,387.5 L598,387" marker-end="url(#a)"/>
+<rect class="boxa" x="300" y="406" width="200" height="25" rx="8"/>
+<text class="t" x="400.0" y="423.5" text-anchor="middle" font-size="12" font-weight="700">看財測</text>
+<path class="ln" d="M200,387 L298,418.5" marker-end="url(#a)"/>
+<path class="ln" d="M500,418.5 L598,387" marker-end="url(#a)"/>
+<rect class="boxw" x="600" y="367" width="140" height="40" rx="8"/>
+<text class="t" x="670.0" y="392.0" text-anchor="middle" font-size="14" font-weight="700">合併</text>
+<rect class="boxa" x="60" y="507" width="140" height="40" rx="8"/>
+<text class="t" x="130.0" y="532.0" text-anchor="middle" font-size="14" font-weight="700">看輸入再拆工</text>
+<rect class="boxa" x="300" y="484" width="200" height="25" rx="8"/>
+<text class="t" x="400.0" y="501.5" text-anchor="middle" font-size="12" font-weight="700">子任務 1</text>
+<path class="ln" d="M200,527 L298,496.5" marker-end="url(#a)"/>
+<path class="ln" d="M500,496.5 L598,527" marker-end="url(#a)"/>
+<rect class="boxa" x="300" y="515" width="200" height="25" rx="8"/>
+<text class="t" x="400.0" y="532.5" text-anchor="middle" font-size="12" font-weight="700">子任務 2</text>
+<path class="ln" d="M200,527 L298,527.5" marker-end="url(#a)"/>
+<path class="ln" d="M500,527.5 L598,527" marker-end="url(#a)"/>
+<rect class="boxa" x="300" y="546" width="200" height="25" rx="8"/>
+<text class="t" x="400.0" y="563.5" text-anchor="middle" font-size="12" font-weight="700">子任務…數量不固定</text>
+<path class="ln ds" d="M200,527 L298,558.5" marker-end="url(#a)"/>
+<path class="ln ds" d="M500,558.5 L598,527" marker-end="url(#a)"/>
+<rect class="boxa" x="600" y="507" width="140" height="40" rx="8"/>
+<text class="t" x="670.0" y="532.0" text-anchor="middle" font-size="14" font-weight="700">合併</text>
+<rect class="boxa" x="140" y="642" width="160" height="46" rx="8"/>
+<text class="t" x="220.0" y="670.0" text-anchor="middle" font-size="14" font-weight="700">產生答案</text>
+<rect class="boxa" x="460" y="642" width="160" height="46" rx="8"/>
+<text class="t" x="540.0" y="670.0" text-anchor="middle" font-size="14" font-weight="700">評估</text>
+<path class="ln" d="M300,654 L458,654" marker-end="url(#a)"/>
+<path class="ln" d="M460,676 L302,676" marker-end="url(#a)"/>
+<text class="m" x="380" y="646" text-anchor="middle" font-size="12">答案</text>
+<text class="m" x="380" y="696" text-anchor="middle" font-size="12">沒過，附回饋</text>
+<path class="ln" d="M620,665 L700,665" marker-end="url(#a)"/>
+<text class="t" x="732" y="670" text-anchor="middle" font-size="13" font-weight="700">通過</text>
+<text class="m" x="400" y="745" text-anchor="middle" font-size="12">例子是我自己取的。圖畫的是常見的樣子，評估也可以換成外部的程式或工具。</text>
+</svg>

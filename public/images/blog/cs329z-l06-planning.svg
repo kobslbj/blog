@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" font-family="'PingFang TC','Noto Sans TC','Heiti TC',system-ui,sans-serif">
+<style>
+.bg{fill:#ffffff}.pan{fill:#f5f5f5}.box{fill:#ffffff;stroke:#a3a3a3;stroke-width:1.5}
+.boxa{fill:#dbeafe;stroke:#3b82f6;stroke-width:1.5}.boxw{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.boxg{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}.boxr{fill:#fee2e2;stroke:#dc2626;stroke-width:1.5}
+.t{fill:#171717}.m{fill:#525252}.ln{stroke:#525252;stroke-width:1.8;fill:none}.ds{stroke-dasharray:6 5}.ah{fill:#525252}
+@media (prefers-color-scheme: dark){
+.bg{fill:#0a0a0a}.pan{fill:#171717}.box{fill:#0a0a0a;stroke:#525252}
+.boxa{fill:#172554;stroke:#60a5fa}.boxw{fill:#451a03;stroke:#f59e0b}
+.boxg{fill:#052e16;stroke:#4ade80}.boxr{fill:#450a0a;stroke:#f87171}
+.t{fill:#f5f5f5}.m{fill:#a3a3a3}.ln{stroke:#d4d4d4}.ah{fill:#d4d4d4}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="bg" width="800" height="560" rx="12"/>
+<text class="t" x="30" y="32" text-anchor="start" font-size="14" font-weight="700">問題：蘋果的市值是微軟的幾倍？</text>
+<rect class="boxa" x="560" y="18" width="16" height="16" rx="8"/>
+<text class="t" x="568.0" y="31.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="584" y="31" text-anchor="start" font-size="12">呼叫模型</text>
+<rect class="boxw" x="670" y="18" width="16" height="16" rx="8"/>
+<text class="t" x="678.0" y="31.0" text-anchor="middle" font-size="14" font-weight="700"></text>
+<text class="m" x="694" y="31" text-anchor="start" font-size="12">執行工具</text>
+<rect class="pan" x="20" y="50" width="760" height="130" rx="10"/>
+<text class="t" x="36" y="74" text-anchor="start" font-size="14" font-weight="700">ReAct</text>
+<text class="m" x="764" y="74" text-anchor="end" font-size="12">每次看到結果，再由模型決定下一步</text>
+<rect class="boxa" x="36" y="100" width="86" height="44" rx="8"/>
+<text class="t" x="79.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700">模型</text>
+<path class="ln" d="M122,122 L140,122" marker-end="url(#a)"/>
+<rect class="boxw" x="142" y="100" width="86" height="44" rx="8"/>
+<text class="t" x="185.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700">搜尋蘋果</text>
+<path class="ln" d="M228,122 L246,122" marker-end="url(#a)"/>
+<rect class="boxa" x="248" y="100" width="86" height="44" rx="8"/>
+<text class="t" x="291.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700">模型</text>
+<path class="ln" d="M334,122 L352,122" marker-end="url(#a)"/>
+<rect class="boxw" x="354" y="100" width="86" height="44" rx="8"/>
+<text class="t" x="397.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700">搜尋微軟</text>
+<path class="ln" d="M440,122 L458,122" marker-end="url(#a)"/>
+<rect class="boxa" x="460" y="100" width="86" height="44" rx="8"/>
+<text class="t" x="503.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700">模型</text>
+<path class="ln" d="M546,122 L564,122" marker-end="url(#a)"/>
+<rect class="boxw" x="566" y="100" width="86" height="44" rx="8"/>
+<text class="t" x="609.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700">相除</text>
+<path class="ln" d="M652,122 L670,122" marker-end="url(#a)"/>
+<rect class="boxa" x="672" y="100" width="86" height="44" rx="8"/>
+<text class="t" x="715.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700">模型</text>
+<text class="m" x="400" y="168" text-anchor="middle" font-size="12">呼叫模型 4 次，每次都帶著越來越長的歷史</text>
+<rect class="pan" x="20" y="195" width="760" height="130" rx="10"/>
+<text class="t" x="36" y="219" text-anchor="start" font-size="14" font-weight="700">ReWOO</text>
+<text class="m" x="764" y="219" text-anchor="end" font-size="12">先寫完整份計畫，再照順序執行</text>
+<rect class="boxa" x="36" y="245" width="124" height="44" rx="8"/>
+<text class="t" x="98.0" y="272.0" text-anchor="middle" font-size="13" font-weight="700">Planner 寫計畫</text>
+<path class="ln" d="M160,267 L194,267" marker-end="url(#a)"/>
+<rect class="boxw" x="196" y="245" width="104" height="44" rx="8"/>
+<text class="t" x="248.0" y="272.0" text-anchor="middle" font-size="13" font-weight="700">#E1 蘋果</text>
+<path class="ln" d="M300,267 L334,267" marker-end="url(#a)"/>
+<rect class="boxw" x="336" y="245" width="104" height="44" rx="8"/>
+<text class="t" x="388.0" y="272.0" text-anchor="middle" font-size="13" font-weight="700">#E2 微軟</text>
+<path class="ln" d="M440,267 L474,267" marker-end="url(#a)"/>
+<rect class="boxw" x="476" y="245" width="124" height="44" rx="8"/>
+<text class="t" x="538.0" y="272.0" text-anchor="middle" font-size="13" font-weight="700">#E3 = #E1 ÷ #E2</text>
+<path class="ln" d="M600,267 L634,267" marker-end="url(#a)"/>
+<rect class="boxa" x="636" y="245" width="128" height="44" rx="8"/>
+<text class="t" x="700.0" y="272.0" text-anchor="middle" font-size="13" font-weight="700">Solver 回答</text>
+<text class="m" x="400" y="313" text-anchor="middle" font-size="12">假設工具本身不呼叫模型，這個例子只呼叫模型 2 次。途中沒有模型檢查 #E1 查到的是不是對的東西</text>
+<rect class="pan" x="20" y="340" width="760" height="190" rx="10"/>
+<text class="t" x="36" y="364" text-anchor="start" font-size="14" font-weight="700">LLMCompiler</text>
+<text class="m" x="764" y="364" text-anchor="end" font-size="12">計畫是一張相依圖，互不相依的步驟同時跑</text>
+<rect class="boxa" x="36" y="415" width="124" height="44" rx="8"/>
+<text class="t" x="98.0" y="442.0" text-anchor="middle" font-size="13" font-weight="700">Planner 寫計畫</text>
+<rect class="boxw" x="226" y="388" width="104" height="40" rx="8"/>
+<text class="t" x="278.0" y="413.0" text-anchor="middle" font-size="13" font-weight="700">$1 蘋果</text>
+<rect class="boxw" x="226" y="446" width="104" height="40" rx="8"/>
+<text class="t" x="278.0" y="471.0" text-anchor="middle" font-size="13" font-weight="700">$2 微軟</text>
+<rect class="boxw" x="396" y="415" width="124" height="44" rx="8"/>
+<text class="t" x="458.0" y="442.0" text-anchor="middle" font-size="13" font-weight="700">$3 = $1 ÷ $2</text>
+<rect class="boxa" x="600" y="415" width="150" height="44" rx="8"/>
+<text class="t" x="675.0" y="442.0" text-anchor="middle" font-size="13" font-weight="700">回答，或重新規劃</text>
+<path class="ln" d="M160,437 L224,408" marker-end="url(#a)"/>
+<path class="ln" d="M160,437 L224,466" marker-end="url(#a)"/>
+<path class="ln" d="M330,408 L394,432" marker-end="url(#a)"/>
+<path class="ln" d="M330,466 L394,442" marker-end="url(#a)"/>
+<path class="ln" d="M520,437 L598,437" marker-end="url(#a)"/>
+<path class="ln ds" d="M675,459 L675,508 L98,508 L98,461" marker-end="url(#a)"/>
+<text class="m" x="400" y="502" text-anchor="middle" font-size="12">結果不夠時重新規劃</text>
+</svg>
