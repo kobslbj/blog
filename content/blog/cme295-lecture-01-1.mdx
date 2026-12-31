@@ -2,7 +2,7 @@
 title: "CME 295 筆記 01-1｜文字怎麼變成數字"
 publishedAt: "2026-12-30"
 summary: "Token、embedding 與 RNN"
-description: "Stanford CME 295 第一講筆記：為什麼要把文字切成 token、中文為什麼可能切得比較碎、Word2vec 怎麼讓數字帶有意思，以及 RNN 哪裡不夠用。"
+description: "Stanford CME 295 第一講筆記：文字怎麼切成 token、中文為什麼可能切得比較碎、Word2vec 怎麼讓數字帶有意思，以及 RNN 哪裡不夠用。"
 image: "/images/blog/cme295-l01-cover.png"
 topic: "transformers"
 ---
@@ -13,9 +13,11 @@ topic: "transformers"
 
 模型只能算數字，所以一句話要先切成小塊，再把每一塊變成數字。這篇最後會看 RNN（循環神經網路）怎麼照順序讀這些數字。
 
-## 為什麼要把文字切成 token
+## 文字怎麼切成 token
 
-最直覺的是用整個字切。「Wembanyama 帶領馬刺擊敗尼克」，Wembanyama 就是一塊。問題是模型的字典是固定的，字典裡沒有這個字，就會不認得。
+模型有一本固定的字典，字典裡的每一塊都有一個編號。文字要先切成字典裡有的塊，才能換成數字。切出來的每一塊就叫 token。問題是要切多大塊。
+
+最直覺的是用整個字切。「Wembanyama 帶領馬刺擊敗尼克」，Wembanyama 就是一塊。但字典裝不下所有的字，沒收錄 Wembanyama 的話，就會不認得。
 
 用字母切，只要字母都在字典裡就拼得出來，但是 Wembanyama 會變成 10 塊。切太多塊，算起來很慢。
 
@@ -29,7 +31,7 @@ topic: "transformers"
 
 ![BPE 先合併 u 和 g，再合併 h 和 ug，沒看過的 bug 用 b 和 ug 拼出來](/images/blog/cme295-l01-bpe.svg)
 
-常出現的字可能合併成一大塊，少見的字用幾個小塊拼起來。切出來的每一塊就叫 token。為了好讀，後面有時還是寫「字」。
+常出現的字可能合併成一大塊，少見的字用幾個小塊拼起來。為了好讀，後面有時還是把 token 寫成「字」。
 
 ## 中文為什麼可能切得比較碎
 
