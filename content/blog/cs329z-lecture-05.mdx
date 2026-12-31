@@ -32,7 +32,7 @@ image: "/images/blog/cs329z-l05-cover.png"
 
 講者開場問全班誰用過 PyTorch，然後放了兩段程式：左邊是用 NumPy 手寫 backpropagation，一整頁的導數；右邊是 PyTorch，寫完 forward pass 之後只要一行 `loss.backward()`。
 
-他接著說的話是這堂課的主軸（錄影 01:05）：底下的數學還在發生，也還是值得懂，只是不想每次都手寫。Framework 把一部分細節藏起來，這門課其他堂在教你那些細節，這一堂教的是抽象本身。
+他接著說的話是這堂課的主軸：底下的數學還在發生，也還是值得懂，只是不想每次都手寫。Framework 把一部分細節藏起來，這門課其他堂在教你那些細節，這一堂教的是抽象本身。
 
 所以我給這堂課的一句話是：
 
@@ -48,7 +48,7 @@ image: "/images/blog/cs329z-l05-cover.png"
 | Temporal | 失敗重試、機器掛了從紀錄接著跑、長時間等待 | 流程的程式碼每次重跑都要做出一樣的決定、副作用要能安全重做 |
 | LangSmith、MLflow、Langfuse | 記錄每一步的輸入、輸出、時間、成本 | 訂出什麼叫好：標準答案和 metric |
 
-下面照課堂的順序走。文中的投影片頁碼指 PDF 頁碼。
+下面照課堂的順序走。
 
 ## Engineer 一個 agent 是什麼意思
 
@@ -86,7 +86,7 @@ L01 講過 System、Data、Evals 三層。這堂課拿它來定義「engineer」
 
 ### Observability 和 reliability
 
-這條線的上方還有兩個橫跨全部的東西。有學生問它們差在哪，講者的回答是（錄影 08:13）：
+這條線的上方還有兩個橫跨全部的東西。有學生問它們差在哪，講者的回答是：
 
 | | 做什麼 | 工具 |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ DSPy 有三個概念：signature 說要什麼，module 說怎麼做，optimizer 
 
 ### Signature：宣告輸入和輸出
 
-Signature 只宣告輸入和輸出，不寫 prompt。如果你用過 Vercel AI SDK 的 `generateObject` 加 zod schema，它是同一個想法。課堂 demo 一共走了三層（錄影 11:01 起）：
+Signature 只宣告輸入和輸出，不寫 prompt。如果你用過 Vercel AI SDK 的 `generateObject` 加 zod schema，它是同一個想法。課堂 demo 一共走了三層：
 
 | 寫法 | 例子 | 結果 |
 | --- | --- | --- |
@@ -125,11 +125,11 @@ class ExtractEvent(dspy.Signature):
     duration_minutes: int | None = dspy.OutputField()
 ```
 
-有學生問：信裡有兩個日期怎麼辦？講者的回答很直接（錄影 17:07）：模型只知道你寫在 signature 裡的東西。欄位沒寫說明的話，它唯一的線索就是欄位名稱 `date` 和型別。
+有學生問：信裡有兩個日期怎麼辦？講者的回答很直接：模型只知道你寫在 signature 裡的東西。欄位沒寫說明的話，它唯一的線索就是欄位名稱 `date` 和型別。
 
 ### Adapter：把 signature 變成 prompt 的是程式
 
-另一個學生問：模型不照格式回怎麼辦？這裡出現一個課堂沒細講的零件叫 adapter（錄影 12:51 到 15:53）：
+另一個學生問：模型不照格式回怎麼辦？這裡出現一個課堂沒細講的零件叫 adapter：
 
 1. Adapter 把 signature 轉成真正的 prompt，列出輸入欄位、輸出欄位、格式。
 2. 模型回答後，DSPy 把文字解析回 Python 物件並檢查格式。
@@ -137,7 +137,7 @@ class ExtractEvent(dspy.Signature):
 
 第 3 步的「再試」是用 JSON 格式重新問模型一次，所以會多一次呼叫的費用和時間。這點課堂沒講，是我看 DSPy 原始碼確認的。
 
-我在這裡答錯過。我以為把 signature 轉成 prompt 的是另一個 LLM，其實是確定性的程式（錄影 20:03）。這個差別很重要。同一個 signature 每次轉出來的 prompt 都一樣，整個流程唯一有隨機性的地方就是呼叫模型那一下，出錯時才查得到原因。
+我在這裡答錯過。我以為把 signature 轉成 prompt 的是另一個 LLM，其實是確定性的程式。這個差別很重要。同一個 signature 每次轉出來的 prompt 都一樣，整個流程唯一有隨機性的地方就是呼叫模型那一下，出錯時才查得到原因。
 
 ### Module：同一份合約換不同做法
 
@@ -188,7 +188,7 @@ Signature 不變、只換 module 的例子在上面那張表：`ExtractEvent` �
 | 最佳化 | `dspy.GEPA`，給它 train set、metric，以及一個較強的模型負責反思 |
 | 結果 | 同一個小模型在同一份 test 上變成 100% |
 
-被改掉的只有 instruction。原本的 docstring 只有一句話，GEPA 把它改寫成一段詳細的說明，模型的權重沒有動（錄影 32:02）。
+被改掉的只有 instruction。原本的 docstring 只有一句話，GEPA 把它改寫成一段詳細的說明，模型的權重沒有動。
 
 課堂只示範了怎麼呼叫。我對照 GEPA 的論文，它一輪做的事大致是：
 
@@ -204,7 +204,7 @@ Signature 不變、只換 module 的例子在上面那張表：`ExtractEvent` �
 - 大約要花上百萬個 token，但只在最佳化時花一次，之後每次呼叫用的是改好的 prompt。
 - 一樣會 overfit，所以要切 train、dev、test。課堂的小範例只切了 train 和 test。100% 是 test 上的分數，GEPA 只看過 train。多切一份 dev（GEPA 叫 valset）是給最佳化過程用的。每個候選 prompt 都在上面打分數，用來決定下一輪改哪一個，最後也用它挑出要回傳的那一個。沒給 valset 的話，GEPA 會拿 train 來做這件事，DSPy 會警告這樣容易對 train overfit。Test 留到最後只用一次。
 
-講者還提到一個例子（錄影 35:18）：2024 年有人用 DSPy 的 optimizer 替數學題找 prompt，Llama2-70B 在其中一組題目上得分最高的那個 prompt，內容是星艦遇到亂流、請指揮部規劃航線，答案還以「艦長日誌」開頭（[Battle & Gollapudi, 2024](https://arxiv.org/abs/2402.10949)）。分數真的比人寫的 prompt 高，但沒有人說得出為什麼。Optimizer 只管分數有沒有變高，不管 prompt 看起來合不合理。
+講者還提到一個例子：2024 年有人用 DSPy 的 optimizer 替數學題找 prompt，Llama2-70B 在其中一組題目上得分最高的那個 prompt，內容是星艦遇到亂流、請指揮部規劃航線，答案還以「艦長日誌」開頭（[Battle & Gollapudi, 2024](https://arxiv.org/abs/2402.10949)）。分數真的比人寫的 prompt 高，但沒有人說得出為什麼。Optimizer 只管分數有沒有變高，不管 prompt 看起來合不合理。
 
 分數是 metric 算出來的，所以 metric 有漏洞的話，optimizer 也會照樣把分數衝高。這個 demo 本身就藏著一個漏洞。Metric 不檢查活動名稱，所以模型把「看牙醫」抽成「火星派對」，只要日期、時間、時長都對，照樣拿 1 分。我第一次被問到這題時答 0 分，因為我知道火星派對是錯的，但 metric 不知道，它只知道被寫進去的那三條規則。Optimizer 只看分數，所以它不會去修名字。想讓它管什麼，就得把什麼寫進 metric。
 
@@ -250,7 +250,7 @@ builder.add_conditional_edges("extract", route)
 
 兩張圖的 route 都是普通的 Python。上面那個的條件是程式訂的，三個欄位都有值才繼續。下面那個只是轉達 LLM 的決定，回覆裡有 tool call 就去執行，沒有就結束。兩邊都有 if/else，所以判斷 workflow 還是 agent 要看 if 的條件是誰決定的。
 
-課堂上有學生問為什麼要把流程寫成圖，講者給了四個理由（錄影 46:33）：可以單獨重試某個 node、比較好觀察、用 state machine 思考問題比較清楚、每個 node 可以放在不同機器上跑。最後一點我另外查了。開源的 LangGraph 在呼叫 `invoke` 的那個程式裡跑完整張圖，node 不會自動分到不同機器。要分散，得用 LangSmith 的 Agent Server 部署，或用 `RemoteGraph` 把另一台機器上的圖接進來當一個 node。
+課堂上有學生問為什麼要把流程寫成圖，講者給了四個理由：可以單獨重試某個 node、比較好觀察、用 state machine 思考問題比較清楚、每個 node 可以放在不同機器上跑。最後一點我另外查了。開源的 LangGraph 在呼叫 `invoke` 的那個程式裡跑完整張圖，node 不會自動分到不同機器。要分散，得用 LangSmith 的 Agent Server 部署，或用 `RemoteGraph` 把另一台機器上的圖接進來當一個 node。
 
 Conditional edge 有一個容易誤會的地方。它只擋得住你事先寫進條件的那幾種錯。信上寫 11:00，模型抽成 10:00，欄位有值，route 就放行了。這種看起來合理的錯，要靠另一個來源交叉比對，或用有標準答案的資料去量整體錯多少。
 
@@ -298,7 +298,7 @@ graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id �
 | Pi | 只有 read、write、edit、bash 四個工具，system prompt 不到 1,000 token。沒有權限系統，用啟動者的權限執行。歷史是樹狀，可以回到舊訊息分岔。沒有 plan mode，也沒有 sub-agent |
 | OpenClaw | 一個長期執行的程式管所有聊天頻道。用 Markdown 檔當身分和記憶。每 30 分鐘醒來一次，凌晨 3 點整理當天的記憶 |
 
-每頁列的項目不一樣，沒辦法一格一格對著比。能直接比的是指令怎麼執行：agent 先下 `cd research`，再下 `python backtest.py`。在 Mini SWE-agent 裡，第二個指令會在原本的資料夾執行，因為每個指令都是新的 shell。講者說這樣設計是為了評測時不用處理累積的狀態（錄影 57:50）。OpenHands 的終端機一直開著，多步驟的工作很自然，代價是狀態會累積，出錯比較難追。
+每頁列的項目不一樣，沒辦法一格一格對著比。能直接比的是指令怎麼執行：agent 先下 `cd research`，再下 `python backtest.py`。在 Mini SWE-agent 裡，第二個指令會在原本的資料夾執行，因為每個指令都是新的 shell。講者說這樣設計是為了評測時不用處理累積的狀態。OpenHands 的終端機一直開著，多步驟的工作很自然，代價是狀態會累積，出錯比較難追。
 
 ### Harness 會改變結果
 
@@ -320,7 +320,7 @@ graph.invoke(Command(resume=True), config)   # 幾天後用同一個 thread_id �
 
 最後是一篇研究（投影片第 87、88 頁）。它讓 LLM 提出 harness 的程式碼，在任務上跑、打分數，把程式碼、執行紀錄和分數存起來，再讓 LLM 讀這些紀錄提出下一版。論文顯示這樣演化出來的 harness 在 Terminal-Bench 2 上越來越好。
 
-講者自己補了一個保留（錄影 1:00:38）：拿它跟 Claude Code 比不太公平，因為它是看著 Terminal-Bench 的題目去最佳化的，Claude Code 是要什麼都能做。這就是前面 optimizer 那段講的 overfitting，只是對象從 prompt 換成整個 harness。
+講者自己補了一個保留：拿它跟 Claude Code 比不太公平，因為它是看著 Terminal-Bench 的題目去最佳化的，Claude Code 是要什麼都能做。這就是前面 optimizer 那段講的 overfitting，只是對象從 prompt 換成整個 harness。
 
 ## Temporal：掛了也能接著跑
 
@@ -385,7 +385,7 @@ Workflow 會從頭重跑，但碰到做過的 activity 不會真的再執行，�
 
 **讓失敗看得到、救得回來。** Trace 每一次模型呼叫、工具呼叫、state 變化和錯誤，設定 timeout、重試上限和執行預算，把工具的錯誤丟回給 agent 讓它再試一次。他另外介紹了一篇研究 Shepherd，用一個監督 agent 觀察主要的 agent，有問題時讓它重試或分岔重來。
 
-**做你自己的 eval。** 這是他最強調的一點（錄影 1:11:20）：設計決定最好的依據就是評估，沒有好的 eval 就只能摸黑亂試，專題的第一件事就該把 eval 建好。投影片第 128 頁還有一句：除非你在做通用的 coding agent，否則標準的 coding benchmark 不是你該拿來衡量的東西。
+**做你自己的 eval。** 這是他最強調的一點：設計決定最好的依據就是評估，沒有好的 eval 就只能摸黑亂試，專題的第一件事就該把 eval 建好。投影片第 128 頁還有一句：除非你在做通用的 coding agent，否則標準的 coding benchmark 不是你該拿來衡量的東西。
 
 **知道框架的限制。** 抽象讓你離底層越來越遠；系統複雜時很難找出錯在哪，所以一定要看 trace；依賴外部套件，五年後它還有人維護嗎。這張投影片引用的是 Hamel Husain 那篇〈Show me the prompt〉。
 
@@ -593,7 +593,7 @@ Mini SWE-agent 在原本的資料夾，因為每個指令都在新的 shell 執�
 
 ### 課程材料
 
-- **Lecture 5 投影片**：Frameworks & Orchestration，Stanford CS 329Z · [lecture05.pdf](https://web.stanford.edu/class/cs329z/slides/lecture05.pdf)（文中的頁碼是 PDF 頁碼）
+- **Lecture 5 投影片**：Frameworks & Orchestration，Stanford CS 329Z · [lecture05.pdf](https://web.stanford.edu/class/cs329z/slides/lecture05.pdf)
 - **Lecture 5 課堂錄影** · [YouTube](https://www.youtube.com/watch?v=q0Q-Hy8TTps)
 - **課堂的程式碼**：DSPy、LangGraph、Temporal 三種寫法的 notebook · [cs329z/lecture5-frameworks](https://github.com/cs329z/lecture5-frameworks)
 - **課程網站**：Stanford CS 329Z: Engineering AI Agents · [cs329z.stanford.edu](https://cs329z.stanford.edu/)
